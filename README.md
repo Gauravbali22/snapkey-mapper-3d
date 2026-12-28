@@ -4,14 +4,14 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Versione modificata, con interfaccia 3D animata, tema giorno e notte automatico e correzioni.
 
-**[Scarica l'ultima versione](../../releases/latest)** (Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.1.0, 3,2 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: in ascolto, log negati, fermo, notte"></p>
 
 ## Installazione
 
 1. Se hai l'app originale o una versione con un'altra firma, disinstallala: Android non accetta l'aggiornamento tra firme diverse.
-2. Scarica l'APK dalla pagina delle versioni e aprilo.
+2. Scarica [SnapKey-Mapper-3D.apk](../../raw/main/SnapKey-Mapper-3D.apk) e aprilo.
 3. Una volta sola, con il telefono collegato al computer e il debug USB attivo:
 
    ```bash
@@ -24,7 +24,7 @@ Dopo un riavvio del telefono apri di nuovo l'app e scegli Consenti: lo richiede 
 
 ## Aggiornamenti
 
-Le versioni nuove si installano sopra la precedente e tengono le scorciatoie. L'app non usa Internet, quindi non controlla da sola se ce n'è una nuova.
+Il link qui sopra porta sempre all'ultima versione, elencata in [NOVITA.md](NOVITA.md). Le versioni nuove si installano sopra la precedente e tengono le scorciatoie. L'app non usa Internet, quindi non controlla da sola se ce n'è una nuova.
 
 ## Cosa cambia rispetto all'originale
 
