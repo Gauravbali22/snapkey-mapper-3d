@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,w,h,out,...jobs]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',String(e).slice(0,900)));await p.goto('file://'+__dirname+`/kid.html?w=${w}&h=${h}`);
+for(const j of jobs){const [s,u,n]=j.split(':');const t=Date.now();const d=await p.evaluate(([s,u])=>window.render(s,u),[s,+u]);fs.writeFileSync(`${out}/${n}.png`,Buffer.from(d.split(',')[1],'base64'));console.log(n,Date.now()-t)}await b.close()})()
