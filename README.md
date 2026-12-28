@@ -1,18 +1,18 @@
-<p align="center"><img src="immagini/icona.png" width="120" alt="Icona di SnapKey Mapper 3D"></p>
+<p align="center"><img src="immagini/icona.png" width="120" alt="Icona dell'app"></p>
 
-# SnapKey Mapper 3D
+# SnapKey Mapper, versione modificata
 
-Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Versione modificata, con interfaccia 3D animata, tema giorno e notte automatico e correzioni.
+Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Interfaccia in vetro smerigliato, tema giorno e notte automatico, bolle "Snap Island" e correzioni.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.3.0, 4,8 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.4.0,  MB, Android 11 o successivo)
 
-<p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: in ascolto, log negati, fermo, notte"></p>
+<p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, Snap Island, scelta del tasto, notte"></p>
 
 ## Installazione
 
 Tutto dal telefono, senza computer né cavo.
 
-1. Se hai l'app originale, disinstallala: ha una firma diversa. Le versioni 3D precedenti si aggiornano e basta.
+1. Se hai l'app originale, disinstallala: ha una firma diversa. Le versioni precedenti scaricate da qui si aggiornano e basta.
 2. Scarica [SnapKey-Mapper-3D.apk](../../raw/main/SnapKey-Mapper-3D.apk) e aprilo.
 3. Apri l'app e segui i passaggi: ti porta lei alla schermata giusta ogni volta.
 
@@ -44,14 +44,15 @@ L'app chiede il permesso Internet solo per parlare con il Debug wireless di ques
 
 ## Cosa cambia rispetto all'originale
 
+- **Snap Island:** premendo il tasto escono da 3 a 8 bolle, ognuna con un'app o una scorciatoia a scelta.
+- **Quale tasto usare:** Plus Key (Snap Key), volume su, volume giù o un altro tasto. La stessa schermata mostra dal vivo se il telefono segnala la pressione e quanto dura.
+- **Pressione lunga** mentre tieni premuto, non al rilascio, con la durata scelta da te.
 - Se Android non dà i log, l'app lo dice e propone come rimediare, invece di sembrare in ascolto.
 - "Trova il tuo tasto" salva solo righe che possono funzionare, e funziona anche con righe senza orari.
-- La pressione lunga apre mentre tieni premuto, non al rilascio.
 - Pressioni riconosciute correttamente anche su Android 11 e 12.
-- Pulsante per avviare e fermare l'ascolto, interruttore per invertire singola e lunga.
 - La torcia segue lo stato reale, i link rispettano "Sblocca prima di aprire".
 - Azioni nuove: Non disturbare e mostra il volume.
-- Interfaccia ridisegnata, tema giorno e notte, elenco delle app più veloce.
+- Interfaccia ridisegnata in vetro smerigliato, elenco delle app più veloce.
 
 ## Origine e licenze
 
@@ -59,4 +60,4 @@ Basata su [SnapKey Mapper](https://github.com/Damien-llado/snapkey-mapper) di Da
 
 Per la configurazione dal telefono include [libadb-android](https://github.com/MuntashirAkon/libadb-android) (Apache-2.0), [Conscrypt](https://github.com/google/conscrypt) (Apache-2.0), [sun-security-android](https://github.com/MuntashirAkon/sun-security-android) (GPL-2.0 con eccezione Classpath) e parti di [Bouncy Castle](https://www.bouncycastle.org) (licenza MIT). Loghi delle app da Simple Icons (CC0), icone da Lucide (ISC).
 
-Il carattere Fredoka è sotto licenza SIL OFL ([testo](licenses/Fredoka-OFL.txt)). Personaggio e paesaggio sono generati dal codice in `tools/scena3d`.
+Testo della licenza delle icone Lucide: [licenses/Lucide-ISC.txt](licenses/Lucide-ISC.txt). Sfondo, telefono e icona dell'app sono disegnati dal codice.

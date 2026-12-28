@@ -38,7 +38,7 @@ final class Ui {
     static boolean night;
     static int soft;
     static int outline;
-    private static Typeface toy;
+    static int pane;
 
     Ui() {
     }
@@ -46,17 +46,17 @@ final class Ui {
     static void init(Context context) {
         boolean z = (context.getResources().getConfiguration().uiMode & 48) == 32;
         night = z;
-        bg = z ? 0xFF1F2B4F : 0xFFE6F3EC;
-        card = z ? 0xFF2D3566 : 0xFFFFFDF6;
-        ink = z ? 0xFFF4F5FF : 0xFF14233F;
-        muted = z ? 0xFFC3C7EC : 0xFF364561;
-        line = z ? 0xFF5A63A6 : 0xFF6B7080;
-        outline = z ? 0xFF0D1230 : 0xFF5A5F6B;
-        accent = z ? 0xFF6BF0AE : 0xFF08704A;
-        accentInk = Toy.INK;
-        soft = z ? 0xFF1F2650 : 0xFFF1EDE0;
-        if (toy == null) toy = Typeface.createFromAsset(context.getAssets(), "toy.ttf");
-        display = Lang.current(context).equals("vi") ? Typeface.DEFAULT_BOLD : toy;
+        bg = z ? 0xFF0B1420 : 0xFFEFF5F9;
+        card = z ? 0x24FFFFFF : 0x99FFFFFF;
+        pane = z ? 0x66223244 : 0x94FFFFFF;
+        ink = z ? 0xFFF3F7FA : 0xFF0E1A24;
+        muted = z ? 0xFFB9C6D2 : 0xFF41515F;
+        line = z ? 0x29FFFFFF : 0x1F1B3A52;
+        outline = line;
+        accent = z ? 0xFF6BE3B8 : 0xFF08664E;
+        accentInk = 0xFFFFFFFF;
+        soft = z ? 0x1FFFFFFF : 0x80FFFFFF;
+        display = Typeface.create(Typeface.SANS_SERIF, 650, false);
         mono = Typeface.MONOSPACE;
     }
 
@@ -69,7 +69,7 @@ final class Ui {
         gradientDrawable.setColor(i);
         gradientDrawable.setCornerRadius(dp(context, f));
         if (i2 != 0) {
-            gradientDrawable.setStroke(dp(context, 2.0f), i2);
+            gradientDrawable.setStroke(dp(context, 1.0f), i2);
         }
         return gradientDrawable;
     }
@@ -85,7 +85,7 @@ final class Ui {
     }
 
     static LinearLayout card(Context context) {
-        LinearLayout linearLayout = new Toy.Card(context);
+        LinearLayout linearLayout = new Glass.Card(context);
         int dp = dp(context, 18.0f);
         linearLayout.setPadding(dp, dp, dp, dp);
         return linearLayout;
@@ -112,13 +112,13 @@ final class Ui {
     }
 
     static TextView button(Context context, String str, boolean z, View.OnClickListener onClickListener) {
-        TextView text = new Toy.Button(context, z ? Toy.GREEN : night ? 0xFF474C97 : 0xFFFFFFFF);
+        TextView text = new Glass.Button(context, z ? Glass.PRIMARY : night ? 0x33FFFFFF : 0xBFFFFFFF, 16);
         text.setText(brand(str));
         text.setTextSize(16.0f);
         text.setTextColor(z ? accentInk : ink);
         text.setTypeface(display);
         text.setGravity(17);
-        text.setMinHeight(dp(context, 56.0f));
+        text.setMinHeight(dp(context, 52.0f));
         text.setPadding(dp(context, 18.0f), dp(context, 6.0f), dp(context, 18.0f), dp(context, 6.0f));
         text.setOnClickListener(onClickListener);
         return text;
@@ -149,7 +149,7 @@ final class Ui {
         final ImageView imageView = new ImageView(context);
         imageView.setImageResource(R.drawable.ic_copy);
         imageView.setColorFilter(muted);
-        imageView.setPadding(dp(context, 7.0f), dp(context, 7.0f), dp(context, 7.0f), dp(context, 7.0f));
+        imageView.setPadding(dp(context, 11.0f), dp(context, 11.0f), dp(context, 11.0f), dp(context, 11.0f));
         imageView.setContentDescription(context.getString(R.string.perm_copy));
         ripple(imageView, shape(context, 0, 10.0f, 0));
         imageView.setOnClickListener(new View.OnClickListener() {
@@ -183,7 +183,7 @@ final class Ui {
     }
 
     static FrameLayout.LayoutParams copyIconParams(Context context) {
-        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(dp(context, 36.0f), dp(context, 36.0f), 8388661);
+        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(dp(context, 44.0f), dp(context, 44.0f), 8388661);
         layoutParams.setMargins(0, dp(context, 4.0f), dp(context, 4.0f), 0);
         return layoutParams;
     }
@@ -254,7 +254,7 @@ final class Ui {
         float f = i;
         int dp = dp(context, 0.22f * f);
         imageView.setPadding(dp, dp, dp, dp);
-        imageView.setBackground(shape(context, app.system ? night ? 0xFF33486F : 0xFFDCEFE4 : night ? 0xFFF0F2F8 : 0xFFFFFFFF, f * 0.3f, app.system ? 0 : line));
+        imageView.setBackground(shape(context, app.system ? night ? 0x29FFFFFF : 0xCCFFFFFF : 0xF2FFFFFF, f * 0.3f, app.system ? 0 : line));
         if (app.system && night) imageView.setColorFilter(accent);
         if (app.system || !app.installed(context)) return imageView;
         // The real icon takes its place as soon as Android has read it.
@@ -272,8 +272,43 @@ final class Ui {
         return imageView;
     }
 
+    /** Each built-in action has its own drawing: on bubbles they are told apart at a glance. */
+    static int actionIcon(String link) {
+        if (!link.startsWith("snapkey:")) return 0;
+        String name = link.substring(8);
+        if (name.indexOf('?') > 0) name = name.substring(0, name.indexOf('?'));
+        switch (name) {
+            case "island": return R.drawable.i_island;
+            case "torch": return R.drawable.i_do_torch;
+            case "play-pause": return R.drawable.i_do_play;
+            case "next": return R.drawable.i_do_next;
+            case "previous": return R.drawable.i_do_previous;
+            case "ring": return R.drawable.i_do_ring;
+            case "ring-vibrate": return R.drawable.i_do_ring_vibrate;
+            case "ringer": return R.drawable.i_do_ringer;
+            case "silent": return R.drawable.i_do_silent;
+            case "vibrate": return R.drawable.i_do_vibrate;
+            case "dnd": return R.drawable.i_do_dnd;
+            case "volume": return R.drawable.i_do_volume;
+            case "unlocked-only": return R.drawable.i_do_unlocked;
+            default: return 0;
+        }
+    }
+
+    static ImageView badge(Context context, int drawable, int i) {
+        ImageView own = new ImageView(context);
+        own.setImageResource(drawable);
+        own.setColorFilter(accent);
+        int edge = dp(context, 0.22f * i);
+        own.setPadding(edge, edge, edge, edge);
+        own.setBackground(shape(context, night ? 0x29FFFFFF : 0xCCFFFFFF, i * 0.3f, 0));
+        return own;
+    }
+
     static ImageView stepIcon(Context context, Prefs.Step step, int i) {
         Recipes.Recipe forLink;
+        int own = step.app ? 0 : actionIcon(step.value);
+        if (own != 0) return badge(context, own, i);
         if (!step.app && (forLink = Recipes.forLink(context, step.value)) != null) {
             return logo(context, forLink.app, i);
         }
@@ -301,89 +336,5 @@ final class Ui {
             return imageView;
         }
         return imageView;
-    }
-
-    /** Four presses, one pill that slides to the chosen one. */
-    static final class Segmented extends LinearLayout {
-        private final TextView[] items;
-        private final Toy.Block pill;
-        private final android.graphics.Paint paint = new android.graphics.Paint(1);
-        private float at;
-        private android.animation.ValueAnimator motion;
-
-        interface Choice {
-            void picked(int i);
-        }
-
-        Segmented(Context context, String[] labels, int chosen, final Choice choice) {
-            super(context);
-            setWillNotDraw(false);
-            int p = Ui.dp(context, 5.0f);
-            setPadding(p, p, p, p);
-            pill = new Toy.Block(context, Toy.YELLOW, 14, 5, true);
-            items = new TextView[labels.length];
-            for (int n = 0; n < labels.length; n++) {
-                final int index = n;
-                TextView text = Ui.text(context, labels[n], 15.0f, Ui.ink);
-                text.setGravity(17);
-                text.setMinHeight(Ui.dp(context, 50.0f));
-                text.setPadding(0, 0, 0, Ui.dp(context, 5.0f));
-                text.setTypeface(Ui.display);
-                text.setMaxLines(1);
-                text.setAutoSizeTextTypeUniformWithConfiguration(9, 15, 1, TypedValue.COMPLEX_UNIT_SP);
-                text.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
-                        select(index);
-                        choice.picked(index);
-                    }
-                });
-                addView(text, new LinearLayout.LayoutParams(0, Ui.dp(context, 50.0f), 1.0f));
-                items[n] = text;
-            }
-            at = chosen;
-            select(chosen);
-        }
-
-        void select(int index) {
-            for (int n = 0; n < items.length; n++) {
-                items[n].setTextColor(n == index ? Toy.INK : Ui.muted);
-                items[n].setSelected(n == index);
-            }
-            if (motion != null) motion.cancel();
-            if (at == index || !android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                at = index;
-                invalidate();
-                return;
-            }
-            motion = android.animation.ValueAnimator.ofFloat(at, index);
-            motion.setDuration(380);
-            motion.setInterpolator(new android.view.animation.OvershootInterpolator(1.5f));
-            motion.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
-                @Override public void onAnimationUpdate(android.animation.ValueAnimator animator) {
-                    at = Math.max(-0.04f, Math.min(items.length - 0.96f, (Float) animator.getAnimatedValue()));
-                    invalidate();
-                }
-            });
-            motion.start();
-        }
-
-        @Override protected void onDraw(android.graphics.Canvas canvas) {
-            float d = getResources().getDisplayMetrics().density, edge = 1.25f * d;
-            paint.setStyle(android.graphics.Paint.Style.FILL);
-            paint.setColor(Ui.soft);
-            canvas.drawRoundRect(edge, edge, getWidth() - edge, getHeight() - edge, 18 * d, 18 * d, paint);
-            paint.setColor(0x1F000000);
-            canvas.drawRoundRect(9 * d, 3 * d, getWidth() - 9 * d, 8 * d, 3 * d, 3 * d, paint);
-            paint.setStyle(android.graphics.Paint.Style.STROKE);
-            paint.setStrokeWidth(2.5f * d);
-            paint.setColor(Ui.outline);
-            canvas.drawRoundRect(edge, edge, getWidth() - edge, getHeight() - edge, 18 * d, 18 * d, paint);
-            float width = (getWidth() - getPaddingLeft() - getPaddingRight()) / (float) items.length;
-            canvas.save();
-            canvas.translate(getPaddingLeft() + width * at, getPaddingTop());
-            pill.draw(canvas, width, getHeight() - getPaddingTop() - getPaddingBottom(), 0);
-            canvas.restore();
-        }
     }
 }

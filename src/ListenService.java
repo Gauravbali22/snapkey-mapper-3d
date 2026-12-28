@@ -22,6 +22,10 @@ public class ListenService extends Service {
     private long lastRelease;
     private long lastDown = -1;
     private long heldDown = -1;
+    private long heldAt;
+    private long startedAt;
+    private boolean isDown, timedUp;
+    private long releasedAt, done;
     private PowerManager.WakeLock awake;
     private int count;
     private int presses;
@@ -43,7 +47,8 @@ public class ListenService extends Service {
             handler.removeCallbacks(pending);
             count = 0;
             heldDown = lastDown;
-            fire(Keys.swapped(ListenService.this) ? "single" : "long");
+            heldAt = SystemClock.uptimeMillis();
+            fire("long");
         }
     };
 
@@ -70,6 +75,8 @@ public class ListenService extends Service {
         Torch.watch(this);
         if (log == null) {
             access = WAITING;
+            startedAt = SystemClock.uptimeMillis();
+            Keys.forgetSwap(this);
             try {
                 log = Prefs.readLog(new Prefs.Line() {
                     @Override public void received(String line) {
@@ -112,31 +119,52 @@ public class ListenService extends Service {
             return;
         }
         final String pattern = Prefs.pattern(this);
-        if (!Keys.matches(text, pattern) || !Keys.fromSystem(text)) return;
+        final Tester test = tester;
+        boolean mine = Keys.matches(text, pattern);
+        if (!mine && test == null || !Keys.fromSystem(text)) return;
         final long now = SystemClock.uptimeMillis();
-        final long down = Keys.pressed(text, now);
-        // A key read in the simple way has no release line that could end the wait.
-        if (down >= 0 && !Keys.isLoose(this, pattern)) {
+        final Keys.Edge edge = Keys.edge(text, now);
+        if (test != null) {
+            // The person is trying keys: say what the phone says, open nothing.
+            final String name = edge == null ? null : Keys.name(text);
+            if (name == null) return;
+            Keys.remember(text);
             handler.post(new Runnable() {
                 @Override public void run() {
-                    if (!stopRequested) down(down);
+                    test.edge(name, edge, now);
                 }
             });
             return;
         }
-        final long[] times = Keys.times(text, now);
-        if (times == null && !Keys.isLoose(this, pattern)) return;
+        if (Keys.isLoose(this, pattern)) {
+            // A key read in the simple way: what comes first counts, there is no release to wait for.
+            if (text.contains("ACTION_DOWN")) return;
+            handler.post(new Runnable() {
+                @Override public void run() {
+                    if (stopRequested) return;
+                    if (edge != null && edge.time > 0) release(edge, now);
+                    else if (loose.isPress(text, now)) press(now, now);
+                }
+            });
+            return;
+        }
+        if (edge == null) return;
+        Keys.remember(text);
         handler.post(new Runnable() {
             @Override public void run() {
                 if (stopRequested) return;
-                if (times != null) {
-                    press(times[0], times[1]);
-                } else if (loose.isPress(text, now)) {
-                    press(now, now);
-                }
+                if (edge.down) down(edge, now);
+                else release(edge, now);
             }
         });
     }
+
+    /** Someone who wants to see the keys instead of using them. */
+    interface Tester {
+        void edge(String name, Keys.Edge edge, long now);
+    }
+
+    static volatile Tester tester;
 
     private void heard() {
         if (access == HEARD || stopRequested) return;
@@ -149,29 +177,51 @@ public class ListenService extends Service {
     }
 
     /** The key goes down. Phones that do not write this line still get their long press on release. */
-    private void down(long down) {
+    private void down(Keys.Edge edge, long now) {
+        long down = edge.pressed > 0 ? edge.pressed : edge.time;
+        long since = now - down;
+        if (down <= 0 || since < -1000 || since > 60000) {
+            // No time to trust in the line: it is happening now, unless it is the last line of before the listening.
+            if (now - startedAt < 1500) return;
+            // The same line comes from several places, and again while the key is held.
+            if (isDown && now - lastDown < 10000) return;
+            down = now;
+            since = 0;
+        }
         if (down == lastDown) return;
         lastDown = down;
+        isDown = true;
         heldDown = -1;
         handler.removeCallbacks(hold);
-        long since = SystemClock.uptimeMillis() - down;
         // An old line, read when the listening starts.
-        if (since > 2000 || since < -1000) return;
+        if (since > 2000) return;
         Keys.sawDown(this);
         stayAwake();
-        // Swapped, a held key counts as a single press: at once too, unless a double or a triple may follow.
-        boolean early = Keys.swapped(this)
-                ? Prefs.hasTarget(this, "single") && !Prefs.hasTarget(this, "double") && !Prefs.hasTarget(this, "triple")
-                : Prefs.hasTarget(this, "long");
-        if (!early) return;
+        boolean longSet = Prefs.hasTarget(this, "long");
         long time = Keys.holdMs(this);
         if (count > 0 && down - lastRelease <= 600) {
             // One more press of the series is under way: wait for it before counting.
             handler.removeCallbacks(pending);
-            handler.postDelayed(pending, time + 800);
+            handler.postDelayed(pending, time + (longSet ? 800 : 50));
         }
+        if (!longSet) return;
         // A line read late may have its release right behind: leave it the time to arrive.
-        handler.postDelayed(hold, Math.max(150, time - since));
+        handler.postDelayed(hold, Math.max(150, down + time + Math.max(0, Math.min(150, since)) - SystemClock.uptimeMillis()));
+    }
+
+    private void release(Keys.Edge edge, long now) {
+        // A press counts once, whatever the phone writes about its end: its beginning says which press it is.
+        if (!isDown && edge.pressed > 0 && edge.pressed == done) return;
+        done = edge.pressed;
+        long up = edge.time > 0 ? edge.time : now;
+        // The same release, written twice in a line without times.
+        if (!isDown && (edge.time <= 0 || !timedUp) && now - releasedAt < 60) return;
+        releasedAt = now;
+        timedUp = edge.time > 0;
+        // Without a real press time the length is unknown: a short press, not an endless one.
+        long down = edge.pressed > 0 && edge.pressed <= up ? edge.pressed : edge.time <= 0 && isDown && lastDown <= up ? lastDown : up;
+        isDown = false;
+        press(down, up);
     }
 
     /** With the screen off the phone could fall asleep again before the time is over. */
@@ -191,7 +241,8 @@ public class ListenService extends Service {
         lastUp = up;
         handler.removeCallbacks(hold);
         if (heldDown >= 0) {
-            boolean same = down == up || Math.abs(down - heldDown) < 100;
+            // A new press can only begin after the long one was recognised.
+            boolean same = down <= heldAt || up - down < 30;
             heldDown = -1;
             if (same) {
                 // Already opened while it was held.
@@ -203,8 +254,6 @@ public class ListenService extends Service {
         lastRelease = up;
         handler.removeCallbacks(pending);
         boolean held = up - down >= Keys.holdMs(this);
-        // Swapped where the length is read, so that double and triple presses are still counted.
-        if (up > down && Keys.swapped(this)) held = !held;
         if (held) {
             count = 0;
             fire("long");
@@ -223,7 +272,8 @@ public class ListenService extends Service {
     }
 
     private void fire(String gesture) {
-        PhoneView.poke();
+        KeyView.poke();
+        MainActivity.pressed(gesture);
         if (!Prefs.hasTarget(this, gesture)) return;
         presses++;
         if (Prefs.buzz(this, gesture)) buzz();

@@ -1,5 +1,13 @@
 # Novità
 
+## 1.4.0
+
+- **Grafica nuova:** vetro smerigliato, pulita, senza personaggio. Giorno e notte automatici, icona nuova.
+- **Snap Island:** dal tasto escono da 3 a 8 bolle con app o scorciatoie a scelta. Si apre con la pressione che preferisci.
+- **Quale tasto usare:** Plus Key, volume su, volume giù o un altro. La schermata mostra subito se il telefono segnala la pressione e per quanto.
+- **Pressione lunga rifatta:** riconosce più modi in cui il telefono segnala il tasto. Una pressione conta una volta sola, anche se il telefono la segnala due volte. Tolto "Inverti singola e lunga": se era attivo, ciò che aprivi tenendo premuto passa da solo sotto "Lunga".
+- **Più leggera:** 2,1 MB invece di 4,8.
+
 ## 1.3.0
 
 - **Pressione lunga:** l'azione si apre dopo mezzo secondo, mentre tieni ancora premuto il tasto, e non più quando lo rilasci.

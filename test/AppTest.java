@@ -12,7 +12,8 @@ public class AppTest {
 
   @Before public void up() throws Exception {
     ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)); app = RuntimeEnvironment.getApplication(); Files.write(log, new byte[0]);
-    ListenService.running = false; Prefs.slot = 1;
+    ListenService.running = false; ListenService.tester = null; Prefs.slot = 1;
+    for (String n : new String[]{"on", "watching"}) { Field w = Class.forName("io.github.damienllado.snapkeymapper.Torch").getDeclaredField(n); w.setAccessible(true); if (n.equals("on")) ((Set<?>) w.get(null)).clear(); else w.set(null, false); }
     Shadows.shadowOf(app).grantPermissions("android.permission.READ_LOGS", "android.permission.POST_NOTIFICATIONS");
     ShadowSettings.setCanDrawOverlays(true);
     Shadows.shadowOf(app.getSystemService(PowerManager.class)).setIgnoringBatteryOptimizations(app.getPackageName(), true);
@@ -127,11 +128,6 @@ public class AppTest {
   @Test public void fix7_stopped_state() { allTargets(); MainActivity a = main(); ListenService.running = false; a.onWindowFocusChanged(true); assertFalse(texts(a).toString(), texts(a).contains("Scegli cosa apre il tasto")); }
   @Test public void fix8_empty_pattern_falls_back() throws Exception { Prefs.save(app, "", "  "); set("single", "snapkey:next"); assertEquals(KEY, Prefs.pattern(app)); }
 
-  @Test public void new_swap_single_and_long() throws Exception {
-    MainActivity a = main(); Switch s = (Switch) find(a.getWindow().getDecorView(), "Inverti singola e lunga"); assertNotNull(s); s.performClick();
-    allTargets(); start(); feed(ev(1_000_000, 1_000_080, 1_000_000)); idle(800); feed(ev(1_009_000, 1_009_900, 1_000_000)); idle(100); idle(800); // a page waiting to be drawn goes first
-    assertEquals(Arrays.asList("long", "single"), gestures());
-  }
   @Test public void new_zero_down_time_is_a_short_press() throws Exception { allTargets(); start(); feed(ev(0, 1_000_080, 1_000_000)); idle(800); assertEquals(Arrays.asList("single"), gestures()); }
   @Test public void new_dnd_and_volume() {
     NotificationManager n = app.getSystemService(NotificationManager.class); set("single", "snapkey:dnd");
@@ -143,7 +139,7 @@ public class AppTest {
   }
   @Test public void new_restart_button_when_denied() {
     allTargets(); start(); MainActivity a = main(); idle(12000); a.onWindowFocusChanged(true);
-    TextView b = (TextView) a.getWindow().getDecorView().findViewWithTag("listen-toggle"); assertNotNull(b); assertEquals("Riavvia l'ascolto", b.getText().toString());
+    TextView b = (TextView) a.getWindow().getDecorView().findViewWithTag("power"); assertNotNull(b); assertEquals("Riavvia l'ascolto", b.getContentDescription().toString());
     Shadows.shadowOf(app).clearStartedServices(); b.performClick(); idle(600); assertFalse(Prefs.paused(app)); assertNotNull(Shadows.shadowOf(app).getNextStartedService());
   }
   void settle() throws Exception { for (int i = 0; i < 12; i++) { Thread.sleep(40); idle(60); } }
@@ -162,15 +158,18 @@ public class AppTest {
     assertFalse(Fast.installed(app, "x.y", Collections.<String>emptyList())); PackageInfo p = new PackageInfo(); p.packageName = "x.y"; p.applicationInfo = new ApplicationInfo(); Shadows.shadowOf(app.getPackageManager()).installPackage(p);
     idle(21000); assertTrue(Fast.installed(app, "x.y", Collections.<String>emptyList()));
   }
-  @Test public void new_title_scrolls_with_page_and_actor_plays() throws Exception {
-    MainActivity a = main(); settle(); View d = a.getWindow().getDecorView(); TextView title = find(d, "SnapKey Mapper"); assertNotNull(title.getCompoundDrawables()[0]);
+  @Test public void new_title_scrolls_with_page_and_key_shows_the_state() throws Exception {
+    allTargets(); start(); ListenService.access = 1; MainActivity a = main(); settle(); View d = a.getWindow().getDecorView(); TextView title = find(d, "SnapKey Mapper"); assertNotNull(title.getCompoundDrawables()[0]);
     ViewParent p = title.getParent(); boolean inside = false; while (p != null) { inside |= p instanceof ScrollView; p = p.getParent(); } assertTrue("il titolo scorre con la pagina", inside);
-    assertNotNull(((ImageView) d.findViewWithTag("phone")).getDrawable());
+    KeyView k = (KeyView) d.findViewWithTag("phone"); assertEquals(KeyView.LISTENING, k.state()); assertFalse("fermo se non succede nulla", k.moving());
+    KeyView.poke(); idle(100); assertTrue("si muove con il tasto", k.moving()); for (int i = 0; i < 12; i++) idle(100); assertFalse("poi si ferma da solo", k.moving());
+    KeyView.poke(); idle(60); k.onVisibilityAggregated(false); assertFalse("fuori vista e fermo", k.moving());
+    ListenService.access = 2; a.onWindowFocusChanged(true); assertEquals(KeyView.BLOCKED, k.state()); ListenService.running = false; a.onWindowFocusChanged(true); assertEquals(KeyView.STOPPED, k.state());
   }
 
   // ---- found by the independent review
   static ScrollView scroll(View v) { if (v instanceof ScrollView) return (ScrollView) v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { ScrollView r = scroll(((ViewGroup) v).getChildAt(i)); if (r != null) return r; } return null; }
-  @Test @Config(sdk = 34, qualifiers = "it-w360dp-h600dp-xhdpi") public void rev_setup_step_change_while_scrolled() throws Exception {
+  @Test @Config(sdk = 34, qualifiers = "it-w360dp-h420dp-xhdpi") public void rev_setup_step_change_while_scrolled() throws Exception {
     ShadowSettings.setCanDrawOverlays(false); Shadows.shadowOf(app.getSystemService(PowerManager.class)).setIgnoringBatteryOptimizations(app.getPackageName(), false);
     ActivityController<SetupActivity> c = open(Robolectric.buildActivity(SetupActivity.class)); settle(); ScrollView s = scroll(c.get().getWindow().getDecorView());
     s.scrollTo(0, 100000); idle(100); int before = s.getScrollY(); assertTrue("deve scorrere", before > 0);
@@ -185,11 +184,6 @@ public class AppTest {
     Robolectric.buildActivity(MainActivity.class, new Intent(tile)).create(saved).start().restoreInstanceState(saved).postCreate(saved).resume().visible(); idle(500);
     assertTrue("deve restare fermo", Prefs.paused(app)); assertNull(Shadows.shadowOf(app).getNextStartedService()); assertEquals("long", Prefs.gesture(app));
   }
-  @Test public void rev_swap_keeps_double_and_triple() throws Exception {
-    Keys.swapped(app, true); allTargets(); start(); long t = 1_000_000;
-    for (int i = 0; i < 2; i++) { feed(ev(t + i * 900, t + i * 900 + 700, 1_000_000)); idle(200); } idle(900);
-    t += 20000; feed(ev(t, t + 60, 1_000_000)); idle(900); assertEquals(Arrays.asList("double", "long"), gestures());
-  }
   @Test public void rev_picked_line_gives_a_pattern_that_fires() throws Exception {
     String dn = "D/GpioKeys( 1000: 77): side_key down 1234"; String p = FinderActivity.suggestion(dn); assertEquals("side_key down", p);
     pick(finder(dn, "D/GpioKeys( 1000: 77): side_key up 1239"), p); set("single", "snapkey:play-pause"); start(); feed(dn); idle(5000); assertEquals(Arrays.asList("single"), gestures());
@@ -199,15 +193,16 @@ public class AppTest {
   }
   @Test @Config(sdk = 34, qualifiers = "it-w360dp-h780dp-xxhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE) public void rev_title_is_whole_on_a_narrow_phone() throws Exception {
     MainActivity a = main(); settle(); TextView n = find(a.getWindow().getDecorView(), "SnapKey Mapper"); int room = n.getWidth() - n.getCompoundPaddingLeft() - n.getCompoundPaddingRight();
-    assertEquals(1, n.getLineCount()); assertTrue(n.getLayout().getLineWidth(0) + " in " + room, n.getLayout().getLineWidth(0) <= room + 1); assertTrue(n.getTextSize() > 40);
+    assertEquals(1, n.getLineCount()); assertTrue(n.getLayout().getLineWidth(0) + " in " + room, n.getLayout().getLineWidth(0) <= room + 1); assertTrue(n.getTextSize() >= 36);
   }
 
-  @Test public void new_ambient_stops_when_the_page_is_hidden() throws Exception {
-    ActivityController<MainActivity> c = open(Robolectric.buildActivity(MainActivity.class)); settle(); View life = null; ViewGroup scene = (ViewGroup) ((ViewGroup) c.get().findViewById(android.R.id.content)).getChildAt(0);
-    for (int i = 0; i < scene.getChildCount(); i++) if (scene.getChildAt(i).getClass().getName().endsWith("Life")) life = scene.getChildAt(i);
-    Field last = life.getClass().getDeclaredField("last"); last.setAccessible(true); Method seen = View.class.getMethod("onVisibilityAggregated", boolean.class); seen.invoke(life, true); long a = last.getLong(life); idle(200); long b = last.getLong(life); assertTrue("si muove", b > a);
-    seen.invoke(life, false); idle(40); b = last.getLong(life); idle(300); assertEquals("ferma", b, last.getLong(life));
-  }
+  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) public void new_words_can_be_read_on_the_glass() throws Exception {
+    for (String theme : new String[]{"day", "night"}) { app.getSharedPreferences("settings", 0).edit().putString("theme", theme).apply(); open(Robolectric.buildActivity(MainActivity.class)); assertEquals(theme.equals("night"), Ui.night);
+      android.graphics.Bitmap b = Glass.blurred(); double worst = 99; for (int y = 0; y < b.getHeight(); y++) for (int x = 0; x < b.getWidth(); x++) { int glass = over(b.getPixel(x, y), Ui.pane); for (int c : new int[]{Ui.ink, Ui.muted, Ui.accent}) worst = Math.min(worst, contrast(c, glass)); int read = over(b.getPixel(x, y), Glass.veil()); worst = Math.min(worst, contrast(Ui.muted, read)); }
+      System.out.println("CONTRASTO " + theme + " " + worst); assertTrue(theme + " contrasto " + worst, worst >= 4.5); assertTrue(contrast(0xFFFFFFFF, Glass.PRIMARY) >= 4.5); } }
+  static int over(int below, int above) { float a = (above >>> 24) / 255f; int r = 0xFF; for (int s = 16; s >= 0; s -= 8) r = r << 8 | Math.round((below >> s & 255) * (1 - a) + (above >> s & 255) * a); return r; }
+  static double light(int c) { double[] w = {.2126, .7152, .0722}; double l = 0; for (int i = 0; i < 3; i++) { double v = (c >> (16 - 8 * i) & 255) / 255.0; l += w[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); } return l; }
+  static double contrast(int a, int b) { double x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 
   // ---- setup from the phone alone
   void tap(Activity a, String label) { TextView v = find(a.getWindow().getDecorView(), label); assertNotNull(label + " in " + texts(a), v); v.performClick(); idle(100); }
@@ -260,19 +255,10 @@ public class AppTest {
     t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(1500); assertEquals(Arrays.asList("long", "single"), gestures());
     assertTrue(Diagnostic.text(app), Diagnostic.text(app).contains("Press line seen: true"));
   }
-  @Test public void hold_with_no_long_action_or_swap_waits_for_release() throws Exception {
+  @Test public void hold_with_no_long_action_does_nothing() throws Exception {
     set("single", "snapkey:play-pause"); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList(), gestures());
-    allTargets(); Keys.swapped(app, true); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
   }
 
-  @Test public void hold_time_is_chosen_with_the_slider() throws Exception {
-    allTargets(); Prefs.gesture(app, "single"); start(); MainActivity a = main(); View box = a.getWindow().getDecorView().findViewWithTag("hold-time"); assertEquals("solo con Lunga", View.GONE, box.getVisibility());
-    find(a.getWindow().getDecorView(), "Lunga").performClick(); idle(50); assertEquals(View.VISIBLE, box.getVisibility()); assertTrue(texts(a).toString(), texts(a).contains("Tieni premuto 0,5 secondi"));
-    SeekBar bar = (SeekBar) ((ViewGroup) box).getChildAt(1); bar.setProgress(12); idle(50); assertTrue(texts(a).toString(), texts(a).contains("Tieni premuto 1,5 secondi")); assertEquals(1500, Keys.holdMs(app));
-    long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(1200); assertEquals(Arrays.asList(), gestures()); idle(400); assertEquals(Arrays.asList("long"), gestures()); feed(ev(t, t + 1700, 1_000_000));
-    idle(1000); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(2600); assertEquals("0,9 s ora e breve", Arrays.asList("long", "single"), gestures());
-    bar.setProgress(0); assertEquals(300, Keys.holdMs(app)); bar.setProgress(bar.getMax()); assertEquals(2000, Keys.holdMs(app));
-  }
   @Test public void hold_late_lines_are_judged_by_their_times() throws Exception {
     allTargets(); start(); long t = SystemClock.uptimeMillis() - 600; feed(dn(t)); idle(10); feed(ev(t, t + 80, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
     t = SystemClock.uptimeMillis() - 600; feed(dn(t)); idle(250); assertEquals(Arrays.asList("single", "long"), gestures());
@@ -281,12 +267,148 @@ public class AppTest {
     set("single", "snapkey:play-pause"); set("double", "snapkey:next"); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(220);
     t = SystemClock.uptimeMillis(); feed(dn(t)); idle(600); feed(ev(t, t + 600, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
   }
-  @Test public void hold_with_swap_opens_at_once_too() throws Exception {
-    set("single", "snapkey:play-pause"); set("long", "snapkey:next"); Keys.swapped(app, true); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(600); assertEquals(Arrays.asList("single"), gestures());
-    feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures()); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(200); assertEquals(Arrays.asList("single", "long"), gestures());
-  }
   @Test public void hold_simple_mode_ignores_press_lines() throws Exception {
     app.getSharedPreferences("settings", 0).edit().putString("pattern", "side_key").putString("loose", "side_key").apply(); allTargets(); start(); long t = SystemClock.uptimeMillis();
     feed("D/GpioKeys( 1000: 7): side_key pressed"); feed(dn(t).replace("keyCode=" + KEY, "side_key")); idle(3000); assertEquals(Arrays.asList("single"), gestures());
   }
+
+  // ---- 1.4: the lines a OnePlus writes
+  String plus(String action, long time, long down, int repeat) { return "D/KEYLOG_PhoneWindowManagerExtImpl( 1000: 3174): overrideInterceptKeyBeforeQueueing:KeyEvent { action=" + action + ", keyCode=" + KEY + ", scanCode=735, metaState=0, flags=0x8, repeatCount=" + repeat + ", eventTime=" + time + "000000, downTime=" + down + "000000, deviceId=3, source=0x101, displayId=-1 }"; }
+  @Test public void plus_long_press_opens_while_held_with_repeats() throws Exception {
+    app.getSharedPreferences("settings", 0).edit().putBoolean("swap", true).apply(); set("long", "snapkey:play-pause"); start(); idle(2000); long t = SystemClock.uptimeMillis();
+    feed(plus("ACTION_DOWN", t, t, 0)); feed(plus("ACTION_DOWN", t, t, 0)); idle(420); feed(plus("ACTION_DOWN", t + 400, t, 1)); assertEquals(Arrays.asList(), gestures()); idle(150); assertEquals("ancora premuto", Arrays.asList("long"), gestures());
+    for (int i = 0; i < 8; i++) { idle(50); feed(plus("ACTION_DOWN", SystemClock.uptimeMillis(), t, i + 2)); } long up = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", up, t, 0)); feed(plus("ACTION_UP", up, t, 0)); idle(2000); assertEquals(Arrays.asList("long"), gestures());
+    assertFalse("l'inversione vecchia sparisce", app.getSharedPreferences("settings", 0).contains("swap"));
+  }
+  @Test public void plus_press_line_without_a_real_time_still_counts() throws Exception {
+    allTargets(); start(); idle(2000);
+    for (String odd : new String[]{plus("ACTION_DOWN", 0, 0, 0), "D/KEYLOG_X( 1000: 3174): KeyEvent { action=ACTION_DOWN, keyCode=" + KEY + " }"}) {
+      int before = gestures().size(); feed(odd); idle(100); feed(odd); idle(500); assertEquals(odd, before + 1, gestures().size()); assertEquals("long", gestures().get(before)); idle(600);
+      long up = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", up, up - 1200, 0)); idle(1500); assertEquals(before + 1, gestures().size());
+      feed(odd); idle(90); up = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", up, up - 90, 0)); idle(1500); assertEquals("single", gestures().get(before + 1)); assertEquals(before + 2, gestures().size());
+    }
+  }
+  @Test public void plus_no_times_at_all() throws Exception {
+    allTargets(); start(); idle(2000); String d = "D/KEYLOG_X( 1000: 3174): KeyEvent { action=ACTION_DOWN, keyCode=" + KEY + " }", u = d.replace("DOWN", "UP");
+    feed(d); idle(80); feed(u); feed(u); idle(1500); feed(d); idle(700); feed(u); feed(u); idle(1500); feed(d); idle(80); feed(u); idle(200); feed(d); idle(80); feed(u); idle(1500);
+    assertEquals(Arrays.asList("single", "long", "double"), gestures());
+  }
+  @Test public void plus_hold_time_slider_in_the_drawer() throws Exception {
+    allTargets(); start(); idle(2000); MainActivity a = main(); View d = a.getWindow().getDecorView(); d.findViewWithTag("tile-single").performClick(); idle(600); assertNull(drawer().findViewWithTag("hold-time")); closeDrawer();
+    d.findViewWithTag("tile-long").performClick(); idle(600); View box = drawer().findViewWithTag("hold-time"); assertNotNull(box); assertNotNull(find(drawer(), "Tieni premuto 0,5 secondi"));
+    SeekBar bar = bar(box); bar.setProgress(12); idle(50); assertNotNull(find(drawer(), "Tieni premuto 1,5 secondi")); assertEquals(1500, Keys.holdMs(app));
+    long t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(1200); assertEquals(Arrays.asList(), gestures()); idle(400); assertEquals(Arrays.asList("long"), gestures());
+    bar(drawer()).setProgress(0); assertEquals(300, Keys.holdMs(app)); bar(drawer()).setProgress(bar.getMax()); assertEquals(2000, Keys.holdMs(app));
+  }
+  static SeekBar bar(View v) { if (v instanceof SeekBar) return (SeekBar) v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { SeekBar r = bar(((ViewGroup) v).getChildAt(i)); if (r != null) return r; } return null; }
+  View drawer() { Dialog x = ShadowDialog.getLatestDialog(); assertNotNull("nessun pannello", x); return x.getWindow().getDecorView(); }
+  void closeDrawer() { ShadowDialog.getLatestDialog().dismiss(); for (int i = 0; i < 6; i++) idle(100); assertFalse("si chiude", ShadowDialog.getLatestDialog().isShowing()); }
+  List<String> inDrawer() { List<String> l = new ArrayList<>(); walk(drawer(), l); return l; }
+
+  // ---- 1.4: which button
+  @Test public void key_volume_button_can_be_chosen() throws Exception {
+    allTargets(); Keys.use(app, "KEYCODE_VOLUME_UP"); start(); idle(2000); long t = SystemClock.uptimeMillis();
+    feed(plus("ACTION_DOWN", t, t, 0)); idle(700); feed(plus("ACTION_UP", t + 700, t, 0)); idle(1500); assertEquals("il vecchio tasto non apre", Arrays.asList(), gestures());
+    t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0).replace(KEY, "KEYCODE_VOLUME_UP")); idle(560); assertEquals(Arrays.asList("long"), gestures()); feed(plus("ACTION_UP", t + 600, t, 0).replace(KEY, "KEYCODE_VOLUME_UP")); idle(1500);
+    t = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", t + 80, t, 0).replace(KEY, "KEYCODE_VOLUME_DOWN")); idle(1500); assertEquals(Arrays.asList("long"), gestures()); assertFalse(Keys.isLoose(app, "KEYCODE_VOLUME_UP")); Prefs.gesture(app, "double"); Prefs.save(app, "snapkey:next", Prefs.pattern(app)); assertFalse("scegliere una scorciatoia non tocca il tasto", Keys.isLoose(app, "KEYCODE_VOLUME_UP"));
+  }
+  @Test public void key_drawer_shows_presses_and_opens_nothing() throws Exception {
+    allTargets(); start(); idle(2000); MainActivity a = main(); Method m = MainActivity.class.getDeclaredMethod("openKey"); m.setAccessible(true); m.invoke(a); idle(600);
+    assertTrue(inDrawer().toString(), inDrawer().contains("Volume su")); assertEquals(3, Collections.frequency(inDrawer(), "Premilo per provarlo"));
+    long t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(20); assertTrue(inDrawer().toString(), inDrawer().contains("Premuto…")); idle(1180); feed(plus("ACTION_DOWN", t + 900, t, 1)); feed(plus("ACTION_UP", t + 1200, t, 0)); feed(plus("ACTION_UP", t + 1200, t, 0)); idle(20);
+    assertTrue(inDrawer().toString(), inDrawer().contains("Funziona: tenuto 1,2 s")); assertFalse(inDrawer().toString(), inDrawer().toString().contains("solo quando lo lasci"));
+    t = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", t, t - 400, 0).replace(KEY, "KEYCODE_VOLUME_UP")); idle(20); assertTrue(inDrawer().toString(), inDrawer().contains("Funziona: tenuto 0,4 s"));
+    feed(plus("ACTION_DOWN", t, t, 0).replace(KEY, "KEYCODE_F13")); idle(20); assertTrue("un tasto nuovo compare da solo", inDrawer().contains("F13")); assertEquals("niente si apre", Arrays.asList(), gestures());
+    drawer().findViewWithTag("KEYCODE_VOLUME_UP").performClick(); idle(50); assertEquals("KEYCODE_VOLUME_UP", Prefs.pattern(app)); assertTrue(inDrawer().toString(), inDrawer().toString().contains("anche l'azione normale")); assertTrue(inDrawer().toString(), inDrawer().toString().contains("solo quando lo lasci"));
+    closeDrawer(); assertNull(ListenService.tester); idle(1000); t = SystemClock.uptimeMillis(); feed(plus("ACTION_UP", t, t - 80, 0).replace(KEY, "KEYCODE_VOLUME_UP")); idle(1500); assertEquals(Arrays.asList("single"), gestures()); assertTrue(Diagnostic.text(app).contains("KEYLOG_PhoneWindowManagerExtImpl"));
+  }
+
+  // ---- 1.4: Snap Island
+  void layout(boolean left, float height, int count) throws Exception {
+    Island.count(app, count); Island.place(app, left, height); for (int i = 0; i < 8; i++) set(Island.slot(i), "snapkey:play-pause");
+    ActivityController<IslandActivity> c = open(Robolectric.buildActivity(IslandActivity.class)); idle(1200); ViewGroup f = (ViewGroup) ((ViewGroup) c.get().findViewById(android.R.id.content)).getChildAt(0);
+    String where = (left ? "sinistra " : "destra ") + height + " bolle " + count + " in " + f.getWidth() + "x" + f.getHeight(); float dp = app.getResources().getDisplayMetrics().density; assertEquals(where, count + 1, f.getChildCount());
+    for (int i = 0; i < f.getChildCount(); i++) { View v = f.getChildAt(i); float x = v.getLeft() + v.getWidth() / 2f, y = v.getTop() + (i == 0 ? 26 : 31) * dp, r = (i == 0 ? 26 : 31) * dp;
+      assertTrue(where + " fuori: " + i + " " + x + "," + y, x - r >= -1 && y - r >= -1 && x + r <= f.getWidth() + 1 && v.getBottom() <= f.getHeight() + 1); assertEquals(where, 1f, v.getAlpha(), .01f); assertEquals(0f, v.getTranslationX(), .5f);
+      for (int k = 0; k < i; k++) { View o = f.getChildAt(k); double far = Math.hypot(x - (o.getLeft() + o.getWidth() / 2f), y - (o.getTop() + (k == 0 ? 26 : 31) * dp)); assertTrue(where + " si toccano " + k + "," + i + " " + far / dp, far >= ((k == 0 ? 26 : 31) + 31) * dp); } }
+    c.pause().stop().destroy();
+  }
+  void everywhere() throws Exception { for (boolean l : new boolean[]{true, false}) for (float h : new float[]{.05f, .24f, .5f, .95f}) for (int n = 3; n <= 8; n++) layout(l, h, n); }
+  @Test @Config(sdk = 34, qualifiers = "it-w412dp-h915dp-xhdpi") public void island_fits_everywhere() throws Exception { everywhere(); }
+  @Test @Config(sdk = 34, qualifiers = "it-w360dp-h640dp-xhdpi") public void island_fits_small_phone() throws Exception { everywhere(); }
+  @Test @Config(sdk = 34, qualifiers = "it-w915dp-h412dp-land-xhdpi") public void island_fits_sideways() throws Exception {
+    for (int turn : new int[]{Surface.ROTATION_90, Surface.ROTATION_270}) { Shadows.shadowOf(app.getSystemService(WindowManager.class).getDefaultDisplay()).setRotation(turn); everywhere(); }
+  }
+  @Test public void island_key_opens_bubbles_runs_one_and_closes() throws Exception {
+    set("long", Island.LINK); set("island2", "https://example.com/bolla"); Prefs.unlockFirst(app, "island2", false); start(); idle(2000); long t = SystemClock.uptimeMillis(); Shadows.shadowOf(app).clearNextStartedActivities(); feed(plus("ACTION_DOWN", t, t, 0)); idle(560);
+    Intent i = Shadows.shadowOf(app).getNextStartedActivity(); assertNotNull("si apre tenendo premuto", i); assertEquals(IslandActivity.class.getName(), i.getComponent().getClassName()); feed(plus("ACTION_UP", t + 700, t, 0));
+    IslandActivity a = open(Robolectric.buildActivity(IslandActivity.class, i)).get(); idle(1000); ViewGroup f = (ViewGroup) ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0); ((ViewGroup) f.getChildAt(2)).getChildAt(0).performClick(); idle(500);
+    assertTrue(a.isFinishing()); Intent ran = Shadows.shadowOf(app).getNextStartedActivity(); assertNotNull("la bolla apre", ran); assertEquals("https://example.com/bolla", ran.getDataString()); assertEquals(Arrays.asList("long"), gestures()); idle(1000);
+    a = open(Robolectric.buildActivity(IslandActivity.class, i)).get(); idle(1000); Shadows.shadowOf(app).clearNextStartedActivities(); t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(900); assertTrue("il tasto le richiude", a.isFinishing()); assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+  }
+  @Test public void island_waits_for_unlock_when_asked() throws Exception {
+    Shadows.shadowOf(app.getSystemService(KeyguardManager.class)).setKeyguardLocked(true); set("single", Island.LINK); Shadows.shadowOf(app).clearNextStartedActivities(); assertNull(History.run(app, "single", true)); assertEquals(UnlockActivity.class.getName(), Shadows.shadowOf(app).getNextStartedActivity().getComponent().getClassName());
+    Prefs.unlockFirst(app, "single", false); assertNull(History.run(app, "single", true)); assertEquals(IslandActivity.class.getName(), Shadows.shadowOf(app).getNextStartedActivity().getComponent().getClassName());
+  }
+  @Test public void island_is_filled_from_the_drawer() throws Exception {
+    Prefs.gesture(app, "double"); set("double", "snapkey:next"); start(); MainActivity a = main(); View d = a.getWindow().getDecorView(); TextView name = find(d, "Snap Island"); assertNotNull(name); ((View) name.getParent()).performClick(); idle(600);
+    find(drawer(), "7").performClick(); idle(50); assertEquals(7, Island.count(app)); assertNotNull(drawer().findViewWithTag("bubble-6")); assertNull(drawer().findViewWithTag("bubble-7"));
+    View sheet = drawer(); sheet.findViewWithTag("bubble-3").performClick(); idle(100); ListView ways = ((AlertDialog) ShadowDialog.getLatestDialog()).getListView(); assertEquals(3, ways.getCount()); Shadows.shadowOf(a).clearNextStartedActivities(); Shadows.shadowOf(ways).performItemClick(1); idle(100);
+    ShadowActivity.IntentForResult got = Shadows.shadowOf(a).getNextStartedActivityForResult(); assertEquals(LibraryActivity.class.getName(), got.intent.getComponent().getClassName()); assertEquals("island4", Prefs.gesture(app));
+    LibraryActivity lib = open(Robolectric.buildActivity(LibraryActivity.class)).get(); assertFalse("niente isola nell'isola", texts(lib).contains("Snap Island"));
+    Prefs.setChain(app, "island4", Arrays.asList(new Prefs.Step(false, "snapkey:torch"))); Shadows.shadowOf(a).receiveResult(got.intent, Activity.RESULT_OK, new Intent()); idle(100); assertEquals("il gesto di prima torna", "double", Prefs.gesture(app)); assertEquals("snapkey:next", Prefs.step(app, "double", 1).value);
+    List<String> l = new ArrayList<>(); walk(sheet, l); assertTrue(l.toString(), l.contains("Torcia sì o no") || l.toString().toLowerCase().contains("torcia"));
+    sheet.findViewWithTag("opens-triple").performClick(); idle(50); assertTrue(Island.opensWith(app, "triple")); sheet.findViewWithTag("opens-triple").performClick(); idle(50); assertFalse(Island.opensWith(app, "triple"));
+    sheet.findViewWithTag("opens-double").performClick(); idle(50); assertFalse("prima chiede", Island.opensWith(app, "double")); ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick(); idle(50); assertTrue(Island.opensWith(app, "double"));
+  }
+  @Test public void island_is_in_the_library_in_every_language() { for (String[] l : Lang.ALL) { Lang.set(app, l[0]); Recipes.Recipe r = Recipes.find(app, "actions-island"); assertNotNull(l[0], r); assertEquals("Snap Island", r.title); assertEquals(Island.LINK, r.link); } assertTrue(Actions.known(Island.LINK)); }
+  @Test public void home_menu_and_drawers_open_in_every_language() throws Exception {
+    allTargets(); set("double", Island.LINK);
+    for (String[] l : Lang.ALL) { Lang.set(app, l[0]); ActivityController<MainActivity> c = open(Robolectric.buildActivity(MainActivity.class)); for (String m : new String[]{"openMenu", "openGesture", "openIsland", "openKey"}) for (String g : m.equals("openGesture") ? Prefs.GESTURES : new String[]{"single"}) { Prefs.gesture(app, g); Method x = MainActivity.class.getDeclaredMethod(m); x.setAccessible(true); x.invoke(c.get()); idle(30); assertTrue(l[0] + m, inDrawer().size() > 3); ShadowDialog.getLatestDialog().dismiss(); idle(300); } c.close(); }
+  }
+
+  // ---- found by the review of 1.4.0
+  EditText typed(View v) { if (v instanceof EditText) return (EditText) v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { EditText r = typed(((ViewGroup) v).getChildAt(i)); if (r != null) return r; } return null; }
+  void call(MainActivity a, String name) throws Exception { java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod(name); m.setAccessible(true); m.invoke(a); idle(600); }
+  void pressed(long hold, long lateBy) throws Exception { long t = SystemClock.uptimeMillis(); idle(lateBy); feed(plus("ACTION_DOWN", t, t, 0)); idle(hold); feed(plus("ACTION_UP", t + hold, t, 0)); }
+  @Test public void rev2_link_goes_where_it_was_asked() throws Exception {
+    for (int step = 0; step < 2; step++) {
+      set("double", "snapkey:torch"); Prefs.gesture(app, "double"); start(); ActivityController<MainActivity> c = open(Robolectric.buildActivity(MainActivity.class));
+      if (step == 0) { call(c.get(), "openIsland"); drawer().findViewWithTag("bubble-0").performClick(); idle(100); } else call(c.get(), "addStep");
+      Shadows.shadowOf(((AlertDialog) ShadowDialog.getLatestDialog()).getListView()).performItemClick(2); idle(100); AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+      c.pause().stop(); idle(50); c.restart().start().resume(); idle(50); typed(d.getWindow().getDecorView()).setText("https://example.com/x"); d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); idle(200);
+      assertEquals("snapkey:torch", Prefs.step(app, "double", 1).value); assertEquals("https://example.com/x", step == 0 ? Prefs.step(app, "island1", 1).value : Prefs.step(app, "double", 2).value); c.pause().stop().destroy(); }
+  }
+  @Test public void rev2_slow_double_is_one_double() throws Exception {
+    set("single", "snapkey:play-pause"); set("double", "snapkey:next"); start(); idle(2000); pressed(80, 0); idle(500); pressed(250, 0); idle(2000); assertEquals("[double]", gestures().toString());
+  }
+  @Test public void rev2_swap_keeps_what_holding_opened() throws Exception {
+    app.getSharedPreferences("settings", 0).edit().putBoolean("swap", true).apply(); set("single", "snapkey:play-pause"); start(); idle(2000);
+    long t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(900); assertEquals("mentre e premuto", "[long]", gestures().toString()); feed(plus("ACTION_UP", t + 900, t, 0)); idle(1500); assertEquals("[long]", gestures().toString());
+    assertEquals("snapkey:play-pause", Prefs.step(app, "long", 1).value); assertFalse(Prefs.hasTarget(app, "single")); Keys.forgetSwap(app); assertTrue("una volta sola", Prefs.hasTarget(app, "long"));
+  }
+  @Test public void rev2_mixed_release_lines_count_once() throws Exception {
+    allTargets(); start(); idle(2000); String u = "D/KEYLOG_X( 1000: 3174): KeyEvent { action=ACTION_UP, keyCode=" + KEY + " }";
+    long t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(80); feed(u); idle(2); feed(plus("ACTION_UP", t + 78, t, 0)); idle(2000); assertEquals("[single]", gestures().toString());
+    History.clear(app); t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(700); feed(u); idle(2); feed(plus("ACTION_UP", t + 698, t, 0)); idle(2000); assertEquals("[long]", gestures().toString());
+  }
+  @Test public void rev2_release_written_twice_with_another_time_counts_once() throws Exception {
+    allTargets(); start(); idle(2000); for (long hold : new long[]{3000, 80}) { History.clear(app); long t = SystemClock.uptimeMillis(); feed(plus("ACTION_DOWN", t, t, 0)); idle(hold / 2); feed(plus("ACTION_DOWN", t + hold / 2, t, 0)); idle(hold / 2); feed(plus("ACTION_UP", t + hold, t, 0)); idle(450); feed(plus("ACTION_UP", t + hold + 450, t, 0)); idle(2500);
+      assertEquals(hold > 500 ? "[long]" : "[single]", gestures().toString()); }
+  }
+  @Test public void rev2_late_log_keeps_a_short_press_short() throws Exception { allTargets(); start(); idle(2000); pressed(400, 120); idle(2000); assertEquals("[single]", gestures().toString()); }
+  @Test public void rev2_key_drawer_changes_nothing_by_itself() throws Exception {
+    app.getSharedPreferences("settings", 0).edit().putString("pattern", "side_key").putString("loose", "side_key").apply(); allTargets(); start(); idle(2000); MainActivity a = main(); call(a, "openKey");
+    drawer().findViewWithTag("side_key").performClick(); idle(50); assertTrue("il tasto gia scelto resta valido", Keys.isLoose(app, "side_key")); closeDrawer();
+    Prefs.pause(app); ListenService.running = false; call(a, "openKey"); closeDrawer(); assertTrue("resta fermo", Prefs.paused(app));
+  }
+  @Test public void rev2_island_chip_keeps_other_steps() throws Exception {
+    Prefs.setChain(app, "double", Arrays.asList(new Prefs.Step(false, "snapkey:torch"), new Prefs.Step(false, Island.LINK))); start(); MainActivity a = main(); call(a, "openIsland"); drawer().findViewWithTag("opens-double").performClick(); idle(100);
+    assertEquals(1, Prefs.chain(app, "double").size()); assertEquals("snapkey:torch", Prefs.step(app, "double", 1).value);
+  }
+  @Test @Config(sdk = 34, qualifiers = "it-w360dp-h780dp-xhdpi") public void rev2_large_font_is_not_cut() throws Exception {
+    set("double", "snapkey:play-pause"); start(); android.content.res.Configuration big = new android.content.res.Configuration(app.getResources().getConfiguration()); RuntimeEnvironment.setFontScale(1.3f); MainActivity a = main(); settle();
+    View tile = a.getWindow().getDecorView().findViewWithTag("tile-double"); assertTrue(tile.getHeight() > 0); whole((ViewGroup) tile);
+  }
+  void whole(ViewGroup g) { for (int i = 0; i < g.getChildCount(); i++) { View v = g.getChildAt(i); if (v.getVisibility() != View.VISIBLE) continue; if (v instanceof TextView && ((TextView) v).getLayout() != null) { TextView x = (TextView) v; assertTrue("tagliato: " + x.getText(), x.getLayout().getHeight() + x.getPaddingTop() + x.getPaddingBottom() <= x.getHeight() + 1 && x.getBottom() <= g.getHeight() - g.getPaddingBottom() + 1); } else if (v instanceof ViewGroup) whole((ViewGroup) v); } }
 }

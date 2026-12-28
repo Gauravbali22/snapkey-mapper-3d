@@ -14,11 +14,15 @@ final class Extra {
     }
 
     static boolean known(String action) {
-        return DND.equals(action) || VOLUME.equals(action);
+        return DND.equals(action) || VOLUME.equals(action) || Island.LINK.equals(action);
     }
 
     /** False when the action is one of the original app. */
     static boolean run(Context context, String action) {
+        if (Island.LINK.equals(action)) {
+            Island.open(context, true);
+            return true;
+        }
         if (VOLUME.equals(action)) {
             context.getSystemService(AudioManager.class).adjustSuggestedStreamVolume(AudioManager.ADJUST_SAME,
                     AudioManager.USE_DEFAULT_STREAM_TYPE, AudioManager.FLAG_SHOW_UI);

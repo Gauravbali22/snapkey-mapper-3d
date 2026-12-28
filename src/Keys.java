@@ -1,5 +1,6 @@
 package io.github.damienllado.snapkeymapper;
 
+import java.util.ArrayList;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Process;
@@ -11,6 +12,8 @@ import java.util.regex.Pattern;
 final class Keys {
     private static final Pattern UP_TIME = Pattern.compile("eventTime=(\\d+)");
     private static final Pattern DOWN_TIME = Pattern.compile("downTime=(\\d+)");
+    private static final Pattern REPEAT = Pattern.compile("repeatCount=(\\d+)");
+    private static final Pattern SCAN = Pattern.compile("scanCode=(\\d+)");
     private static final Pattern OWNER = Pattern.compile("^./[^(]*\\(\\s*(\\w+)\\s*:");
 
     private static final Pattern NAMED = Pattern.compile("KEYCODE_[A-Z0-9_]+");
@@ -67,17 +70,46 @@ final class Keys {
                 && !owner.equals("u" + uid / 100000 + "_a" + (uid % 100000 - 10000));
     }
 
-    /** When the key went down, in milliseconds; -1 for any other line. */
-    static long pressed(String line, long now) {
-        if (!line.contains("ACTION_DOWN")) return -1;
-        Matcher down = DOWN_TIME.matcher(line);
-        if (!down.find()) return -1;
+    /** One edge of a key: it went down, or it came up. Times are -1 when the line does not say them. */
+    static final class Edge {
+        final boolean down;
+        final long pressed, time;
+
+        Edge(boolean down, long pressed, long time) {
+            this.down = down;
+            this.pressed = pressed;
+            this.time = time;
+        }
+    }
+
+    /** {@code null} for a line that is neither, and for the repeats of a key held down. */
+    static Edge edge(String line, long now) {
+        boolean down = line.contains("ACTION_DOWN");
+        if (down == line.contains("ACTION_UP")) return null;
+        if (down) {
+            Matcher repeat = REPEAT.matcher(line);
+            if (repeat.find() && !repeat.group(1).equals("0")) return null;
+        }
+        return new Edge(down, time(DOWN_TIME, line, now), time(UP_TIME, line, now));
+    }
+
+    private static long time(Pattern field, String line, long now) {
+        Matcher m = field.matcher(line);
+        if (!m.find()) return -1;
         try {
-            long time = millis(Long.parseLong(down.group(1)), now);
+            long time = millis(Long.parseLong(m.group(1)), now);
             return time > 0 ? time : -1;
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    /** The name of the key in a line, or its number when the phone has no name for it; {@code null} without either. */
+    static String name(String line) {
+        Matcher named = NAMED.matcher(line);
+        if (named.find() && !named.group().equals("KEYCODE_UNKNOWN")) return named.group();
+        Matcher scan = SCAN.matcher(line);
+        return scan.find() && !scan.group(1).equals("0") ? scan.group() : null;
     }
 
     static final int HOLD_MIN = 300, HOLD_MAX = 2000, HOLD_STEP = 100;
@@ -96,22 +128,35 @@ final class Keys {
         if (!p(context).getBoolean("down_seen", false)) p(context).edit().putBoolean("down_seen", true).apply();
     }
 
-    static String diagnostic(Context context, String text) {
-        return text + "\nPress line seen: " + p(context).getBoolean("down_seen", false) + ", swap: " + swapped(context) + ", hold: " + holdMs(context);
+    private static final java.util.ArrayDeque<String> RECENT = new java.util.ArrayDeque<>();
+
+    /** The last key lines of the system, for a report: what this phone writes when a key is pressed. */
+    static void remember(String line) {
+        synchronized (RECENT) {
+            RECENT.addLast(line.length() > 260 ? line.substring(0, 260) : line);
+            if (RECENT.size() > 8) RECENT.removeFirst();
+        }
     }
 
-    /** {down, up} in milliseconds for the release of a key, {@code null} for a line without them. */
-    static long[] times(String line, long now) {
-        if (!line.contains("ACTION_UP")) return null;
-        Matcher up = UP_TIME.matcher(line), down = DOWN_TIME.matcher(line);
-        if (!up.find() || !down.find()) return null;
-        try {
-            long released = millis(Long.parseLong(up.group(1)), now), pressed = millis(Long.parseLong(down.group(1)), now);
-            // Without a real press time the length is unknown: a short press, not an endless one.
-            return new long[]{pressed <= 0 || pressed > released ? released : pressed, released};
-        } catch (NumberFormatException e) {
-            return null;
+    private static String recent() {
+        synchronized (RECENT) {
+            StringBuilder all = new StringBuilder();
+            for (String line : RECENT) all.append("\n").append(line);
+            return all.length() == 0 ? "" : "\nKey lines:" + all;
         }
+    }
+
+    static boolean tellsPress(Context context) {
+        return p(context).getBoolean("down_seen", false);
+    }
+
+    static String diagnostic(Context context, String text) {
+        return text + "\nPress line seen: " + p(context).getBoolean("down_seen", false) + ", hold: " + holdMs(context) + recent();
+    }
+
+    /** Both times of a release, or a line that only marks one. */
+    private static boolean precise(String line) {
+        return line.contains("ACTION_UP");
     }
 
     /** Android 13 and later print nanoseconds, Android 11 and 12 milliseconds. */
@@ -123,12 +168,28 @@ final class Keys {
         return context.getSharedPreferences("settings", 0);
     }
 
-    static boolean swapped(Context context) {
-        return p(context).getBoolean("swap", false);
+    /** The key that opens things. Chosen by its name it is read precisely. */
+    static void use(Context context, String name) {
+        p(context).edit().putString("pattern", name).remove("loose").remove("down_seen").apply();
     }
 
-    static void swapped(Context context, boolean swap) {
-        p(context).edit().putBoolean("swap", swap).apply();
+    /**
+     * Up to 1.3 the single and the long press could be swapped. What was opened by holding the key goes on being opened
+     * so, under its true name. With nothing to open by holding, the names were right and the swap was in the way.
+     */
+    static void forgetSwap(Context context) {
+        if (!p(context).contains("swap")) return;
+        boolean on = p(context).getBoolean("swap", false);
+        p(context).edit().remove("swap").apply();
+        if (!on || !Prefs.hasTarget(context, "single")) return;
+        List<Prefs.Step> single = new ArrayList<>(Prefs.chain(context, "single")), held = new ArrayList<>(Prefs.chain(context, "long"));
+        boolean buzz = Prefs.buzz(context, "single"), unlock = Prefs.unlockFirst(context, "single");
+        Prefs.setChain(context, "single", held);
+        Prefs.setChain(context, "long", single);
+        Prefs.buzz(context, "single", Prefs.buzz(context, "long"));
+        Prefs.buzz(context, "long", buzz);
+        Prefs.unlockFirst(context, "single", Prefs.unlockFirst(context, "long"));
+        Prefs.unlockFirst(context, "long", unlock);
     }
 
     static boolean isLoose(Context context, String pattern) {
@@ -144,11 +205,11 @@ final class Keys {
         synchronized (captured) {
             for (String line : captured) {
                 if (!matches(line, pattern) || !fromSystem(line)) continue;
-                if (times(line, 0) != null) {
+                if (precise(line)) {
                     result = PRECISE;
                     break;
                 }
-                if (!line.contains("eventTime=")) result = SIMPLE;
+                if (!line.contains("ACTION_DOWN")) result = SIMPLE;
             }
         }
         if (result == SIMPLE) {
