@@ -1,5 +1,11 @@
 # Novità
 
+## 1.2.0
+
+- **Niente più computer:** l'app si dà il permesso da sola dal telefono, una volta sola, e ti guida passo per passo.
+- Sui OnePlus parla di Plus Key e OxygenOS, con i nomi che trovi nelle impostazioni.
+- Si installa sopra la 1.1.0 e tiene le scorciatoie.
+
 ## 1.1.0
 
 - Logo nuovo e grafica in alta definizione.

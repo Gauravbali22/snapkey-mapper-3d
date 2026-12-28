@@ -208,4 +208,29 @@ public class AppTest {
     Field last = life.getClass().getDeclaredField("last"); last.setAccessible(true); Method seen = View.class.getMethod("onVisibilityAggregated", boolean.class); seen.invoke(life, true); long a = last.getLong(life); idle(200); long b = last.getLong(life); assertTrue("si muove", b > a);
     seen.invoke(life, false); idle(40); b = last.getLong(life); idle(300); assertEquals("ferma", b, last.getLong(life));
   }
+
+  // ---- setup from the phone alone
+  void tap(Activity a, String label) { TextView v = find(a.getWindow().getDecorView(), label); assertNotNull(label + " in " + texts(a), v); v.performClick(); idle(100); }
+  @Test public void full_setup_goes_step_by_step_without_a_computer() throws Exception {
+    Shadows.shadowOf(app).denyPermissions("android.permission.READ_LOGS");
+    ShadowConnectivityManager cm = Shadows.shadowOf(app.getSystemService(android.net.ConnectivityManager.class)); cm.clearAllNetworks();
+    ActivityController<SetupActivity> c = open(Robolectric.buildActivity(SetupActivity.class)); SetupActivity a = c.get();
+    assertTrue(texts(a).toString(), texts(a).contains("Connettiti al Wi-Fi")); assertFalse("il comando per il computer resta nascosto", texts(a).toString().contains("adb shell")); tap(a, "Già fatto, continua");
+    assertTrue(texts(a).toString(), texts(a).contains("Attiva Opzioni sviluppatore")); Settings.Global.putInt(app.getContentResolver(), "development_settings_enabled", 1); c.pause().resume(); idle(100);
+    assertTrue(texts(a).toString(), texts(a).contains("Accoppia l'app con il telefono"));
+    tap(a, "Apri Debug wireless"); assertEquals(SetupService.class.getName(), Shadows.shadowOf(app).getNextStartedService().getComponent().getClassName()); Intent opened = Shadows.shadowOf(app).getNextStartedActivity(); if (opened == null) opened = Shadows.shadowOf(a).getNextStartedActivity(); assertNotNull(opened);
+    Shadows.shadowOf(app).grantPermissions("android.permission.READ_LOGS"); c.pause().resume(); idle(100); assertFalse(texts(a).toString().contains("Accoppia"));
+  }
+  @Test public void full_adb_identity_is_made_on_the_phone() throws Exception {
+    Adb adb = new Adb(app); assertNotNull(adb.getPrivateKey()); java.security.cert.X509Certificate x = (java.security.cert.X509Certificate) adb.getCertificate(); x.checkValidity(); assertTrue(x.getSubjectX500Principal().getName().contains("SnapKey"));
+  }
+
+  @Test public void full_oneplus_speaks_of_plus_key_and_oxygenos() throws Exception {
+    org.robolectric.util.ReflectionHelpers.setStaticField(Build.class, "MANUFACTURER", "OnePlus"); Settings.Global.putInt(app.getContentResolver(), "development_settings_enabled", 1); Prefs.skip(app, "wifi");
+    Shadows.shadowOf(app).denyPermissions("android.permission.READ_LOGS"); ActivityController<SetupActivity> c = open(Robolectric.buildActivity(SetupActivity.class)); SetupActivity a = c.get(); idle(50);
+    assertTrue("prima l'interruttore nascosto: " + texts(a), texts(a).contains("Prima un interruttore nascosto di OxygenOS")); tap(a, "Fatto, continua"); assertTrue(texts(a).toString(), texts(a).contains("Accoppia l'app con il telefono"));
+    Shadows.shadowOf(app).grantPermissions("android.permission.READ_LOGS"); Prefs.nativeKeyOff(app, false); c.pause().resume(); idle(50); String all = texts(a).toString();
+    assertTrue(all, all.contains("Fatto: la Plus Key non fa nulla da sola")); assertFalse(all, all.contains("Snap Key")); assertFalse(all, all.contains("ColorOS")); assertTrue(find(main().getWindow().getDecorView(), "SnapKey Mapper") != null);
+    org.robolectric.util.ReflectionHelpers.setStaticField(Build.class, "MANUFACTURER", "robolectric");
+  }
 }

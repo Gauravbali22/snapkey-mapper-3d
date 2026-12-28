@@ -5,7 +5,7 @@ def sh(*a,**k):
     r=subprocess.run(a,capture_output=True,text=True,**k); o='\n'.join(l for l in (r.stdout+r.stderr).splitlines() if 'Picked up' not in l)
     if r.returncode: raise SystemExit(' '.join(a)[:200]+'\n'+o[-3000:])
     return o
-shutil.rmtree(B,ignore_errors=True); shutil.copytree(S+'dec',B+'apk'); A=B+'apk/'; D=A+'smali/'+PK
+shutil.rmtree(B,ignore_errors=True); shutil.copytree(S+'full/dec',B+'apk'); shutil.rmtree(B+'apk/unknown',ignore_errors=True); A=B+'apk/'; D=A+'smali/'+PK
 # ---- strings
 NEW={
 'values':("No access to the log","The key can't be detected: Android isn't giving the log to the app. Wait a minute, tap “%s”, then choose Allow.","This line can't be used: it doesn't come from the Android system. Pick another line that comes back with each press.","Key saved. On this phone the long press can't be detected."),
@@ -134,7 +134,13 @@ for f in glob.glob(A+'assets/recipes/**/*.json',recursive=True):
     json.dump(j,open(f,'w'),ensure_ascii=False,separators=(',',':'))
 for f in glob.glob(D+'*.smali'):
     s=open(f).read(); open(f,'w').write(re.sub(r'\n    \.line \d+','',s))
-s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: 21').replace('1.0.18-lite','1.1.0-3d'); open(A+'apktool.yml','w').write(s)
+s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: 22').replace('versionName: 1.0.18','versionName: 1.2.0'); open(A+'apktool.yml','w').write(s)
+import sys; sys.path.insert(0,S)
+from shake import shake
+_,_,gone,_=shake(A+'smali',('io/github/damienllado/','io/github/muntashirakon/','org/conscrypt/','android/sun/'))
+for c in gone: os.remove(A+'smali/'+c+'.smali')
+s=open(D+'SetupService.smali').read(); s,n=re.subn(r'const v(\d+), 0x1080050\b',lambda m:'sget v'+m[1]+', '+L+'R$drawable;->ic_tile:I',s); print('icona notifica',n); open(D+'SetupService.smali','w').write(s)
+s=open(A+'AndroidManifest.xml').read(); s=s.replace('android:extractNativeLibs="false"','android:extractNativeLibs="true"'); open(A+'AndroidManifest.xml','w').write(s)
 print('unused removed',len(unused)); print(sh('java','-jar',S+'tools/apktool.jar','b','-o',B+'raw.apk',A)[-600:])
 KS=os.environ['SNAPKEY_KEY']; PW=os.environ['SNAPKEY_KEY_PASS']
 if not os.path.exists(KS): sh('keytool','-genkeypair','-keystore',KS,'-storepass',PW,'-keypass',PW,'-alias','k','-keyalg','EC','-groupname','secp256r1','-validity','20000','-dname','CN=SnapKey Mapper mod')

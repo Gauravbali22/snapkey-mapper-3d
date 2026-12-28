@@ -78,6 +78,12 @@ final class Ui {
         view.setBackground(new RippleDrawable(ColorStateList.valueOf(864059520), gradientDrawable, null));
     }
 
+    /** The same key and system have other names on OnePlus: use the ones written on that phone. */
+    static String brand(String text) {
+        if (text == null || !android.os.Build.MANUFACTURER.equalsIgnoreCase("OnePlus")) return text;
+        return text.replace("Snap Key", "Plus Key").replace("ColorOS", "OxygenOS");
+    }
+
     static LinearLayout card(Context context) {
         LinearLayout linearLayout = new Toy.Card(context);
         int dp = dp(context, 18.0f);
@@ -99,7 +105,7 @@ final class Ui {
 
     static TextView text(Context context, String str, float f, int i) {
         TextView textView = new TextView(context);
-        textView.setText(str);
+        textView.setText(brand(str));
         textView.setTextSize(f);
         textView.setTextColor(i);
         return textView;
@@ -107,7 +113,7 @@ final class Ui {
 
     static TextView button(Context context, String str, boolean z, View.OnClickListener onClickListener) {
         TextView text = new Toy.Button(context, z ? Toy.GREEN : night ? 0xFF474C97 : 0xFFFFFFFF);
-        text.setText(str);
+        text.setText(brand(str));
         text.setTextSize(16.0f);
         text.setTextColor(z ? accentInk : ink);
         text.setTypeface(display);

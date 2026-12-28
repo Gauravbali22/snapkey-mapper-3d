@@ -203,7 +203,12 @@ final class Home {
     };
 
     /** The same phone walks through the setup with the person. */
-    static void addGuide(Activity activity, LinearLayout page) {
+    static void addGuide(Activity activity, final LinearLayout page) {
+        Fast.MAIN.post(new Runnable() {
+            @Override public void run() {
+                rename(page);
+            }
+        });
         Object kept = page.getTag();
         PhoneView phone = kept instanceof PhoneView ? (PhoneView) kept : new PhoneView(activity);
         page.setTag(phone);
@@ -222,6 +227,18 @@ final class Home {
     /** A page rebuilt by a rotation or a new theme must not obey again the tap that first opened it. */
     static void fresh(Activity activity, android.os.Bundle state) {
         if (state != null) activity.getIntent().replaceExtras((android.os.Bundle) null);
+    }
+
+    private static void rename(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof ViewGroup) {
+                rename((ViewGroup) child);
+            } else if (child instanceof TextView) {
+                String now = ((TextView) child).getText().toString(), own = Ui.brand(now);
+                if (!own.equals(now)) ((TextView) child).setText(own);
+            }
+        }
     }
 
     /** Running, but Android withholds the log. */
