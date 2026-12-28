@@ -4,7 +4,7 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Interfaccia in vetro smerigliato, tema giorno e notte automatico, bolle "Snap Island" e correzioni.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.4.0,  MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.4.0, 2,1 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, Snap Island, scelta del tasto, notte"></p>
 
