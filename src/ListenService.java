@@ -20,6 +20,9 @@ public class ListenService extends Service {
     private volatile boolean stopRequested;
     private long lastUp = -1;
     private long lastRelease;
+    private long lastDown = -1;
+    private long heldDown = -1;
+    private PowerManager.WakeLock awake;
     private int count;
     private int presses;
     private String blockedText = "";
@@ -30,6 +33,17 @@ public class ListenService extends Service {
             int n = count;
             count = 0;
             if (n > 0) fire(SERIES[n]);
+        }
+    };
+
+    /** Still down after the chosen time: a long press, at once and not when the finger leaves. */
+    private final Runnable hold = new Runnable() {
+        @Override public void run() {
+            if (stopRequested) return;
+            handler.removeCallbacks(pending);
+            count = 0;
+            heldDown = lastDown;
+            fire(Keys.swapped(ListenService.this) ? "single" : "long");
         }
     };
 
@@ -100,6 +114,16 @@ public class ListenService extends Service {
         final String pattern = Prefs.pattern(this);
         if (!Keys.matches(text, pattern) || !Keys.fromSystem(text)) return;
         final long now = SystemClock.uptimeMillis();
+        final long down = Keys.pressed(text, now);
+        // A key read in the simple way has no release line that could end the wait.
+        if (down >= 0 && !Keys.isLoose(this, pattern)) {
+            handler.post(new Runnable() {
+                @Override public void run() {
+                    if (!stopRequested) down(down);
+                }
+            });
+            return;
+        }
         final long[] times = Keys.times(text, now);
         if (times == null && !Keys.isLoose(this, pattern)) return;
         handler.post(new Runnable() {
@@ -124,13 +148,61 @@ public class ListenService extends Service {
         }
     }
 
+    /** The key goes down. Phones that do not write this line still get their long press on release. */
+    private void down(long down) {
+        if (down == lastDown) return;
+        lastDown = down;
+        heldDown = -1;
+        handler.removeCallbacks(hold);
+        long since = SystemClock.uptimeMillis() - down;
+        // An old line, read when the listening starts.
+        if (since > 2000 || since < -1000) return;
+        Keys.sawDown(this);
+        stayAwake();
+        // Swapped, a held key counts as a single press: at once too, unless a double or a triple may follow.
+        boolean early = Keys.swapped(this)
+                ? Prefs.hasTarget(this, "single") && !Prefs.hasTarget(this, "double") && !Prefs.hasTarget(this, "triple")
+                : Prefs.hasTarget(this, "long");
+        if (!early) return;
+        long time = Keys.holdMs(this);
+        if (count > 0 && down - lastRelease <= 600) {
+            // One more press of the series is under way: wait for it before counting.
+            handler.removeCallbacks(pending);
+            handler.postDelayed(pending, time + 800);
+        }
+        // A line read late may have its release right behind: leave it the time to arrive.
+        handler.postDelayed(hold, Math.max(150, time - since));
+    }
+
+    /** With the screen off the phone could fall asleep again before the time is over. */
+    private void stayAwake() {
+        try {
+            if (awake == null) {
+                awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "snapkey:press");
+                awake.setReferenceCounted(false);
+            }
+            awake.acquire(Keys.holdMs(this) + 1500);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
     private void press(long down, long up) {
         if (up == lastUp) return;
         lastUp = up;
+        handler.removeCallbacks(hold);
+        if (heldDown >= 0) {
+            boolean same = down == up || Math.abs(down - heldDown) < 100;
+            heldDown = -1;
+            if (same) {
+                // Already opened while it was held.
+                lastRelease = up;
+                return;
+            }
+        }
         long before = lastRelease;
         lastRelease = up;
         handler.removeCallbacks(pending);
-        boolean held = up - down >= 500;
+        boolean held = up - down >= Keys.holdMs(this);
         // Swapped where the length is read, so that double and triple presses are still counted.
         if (up > down && Keys.swapped(this)) held = !held;
         if (held) {
@@ -190,6 +262,7 @@ public class ListenService extends Service {
         stopRequested = true;
         handler.removeCallbacksAndMessages(null);
         if (log != null) log.destroy();
+        if (awake != null && awake.isHeld()) awake.release();
         super.onDestroy();
     }
 

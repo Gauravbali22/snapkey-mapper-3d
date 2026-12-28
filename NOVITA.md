@@ -1,5 +1,11 @@
 # Novità
 
+## 1.3.0
+
+- **Pressione lunga:** l'azione si apre dopo mezzo secondo, mentre tieni ancora premuto il tasto, e non più quando lo rilasci.
+- **Barra dei secondi:** con "Lunga" scegli tu quanto tenere premuto, da 0,3 a 2 secondi.
+- La seconda pressione di una doppia può essere un po' più lenta.
+
 ## 1.2.0
 
 - **Niente più computer:** l'app si dà il permesso da sola dal telefono, una volta sola, e ti guida passo per passo.

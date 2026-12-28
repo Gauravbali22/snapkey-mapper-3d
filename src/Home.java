@@ -16,6 +16,8 @@ import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.view.View;
 import android.widget.CompoundButton;
+import android.view.HapticFeedbackConstants;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,7 +26,7 @@ import java.util.List;
 
 /** What the home screen, the finder and the actions gained on top of the original app. */
 final class Home {
-    private static final String TOGGLE = "listen-toggle";
+    private static final String TOGGLE = "listen-toggle", HOLD = "hold-time";
 
     private Home() {
     }
@@ -246,8 +248,49 @@ final class Home {
         return ListenService.running && ListenService.access == ListenService.NO_ACCESS;
     }
 
+    /** How long is long: the person decides. Shown with the long press chosen. */
+    private static void addHold(final Activity activity, LinearLayout card) {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setTag(HOLD);
+        final TextView title = Ui.text(activity, "", 15, Ui.ink);
+        title.setTypeface(Ui.display);
+        box.addView(title);
+        final SeekBar bar = new SeekBar(activity);
+        bar.setMinimumHeight(Ui.dp(activity, 48));
+        bar.setPadding(Ui.dp(activity, 20), Ui.dp(activity, 8), Ui.dp(activity, 20), Ui.dp(activity, 8));
+        Toy.Knob.dress(bar);
+        bar.setMax((Keys.HOLD_MAX - Keys.HOLD_MIN) / Keys.HOLD_STEP);
+        bar.setProgress((Keys.holdMs(activity) - Keys.HOLD_MIN) / Keys.HOLD_STEP);
+        holdTitle(activity, title, bar);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int progress, boolean byHand) {
+                Keys.holdMs(activity, Keys.HOLD_MIN + progress * Keys.HOLD_STEP);
+                holdTitle(activity, title, bar);
+                if (byHand) seek.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seek) {
+            }
+
+            @Override public void onStopTrackingTouch(SeekBar seek) {
+            }
+        });
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(Ui.body(activity, activity.getString(R.string.hold_help)));
+        Ui.add(card, box, 16);
+    }
+
+    private static void holdTitle(Activity activity, TextView title, SeekBar bar) {
+        String seconds = String.format(activity.getResources().getConfiguration().getLocales().get(0), "%.1f",
+                Keys.holdMs(activity) / 1000f);
+        title.setText(activity.getString(R.string.hold_title, seconds));
+        bar.setContentDescription(title.getText());
+    }
+
     /** For phones that report a short press as a long one, and the other way round. */
     static void addSwap(final Activity activity, LinearLayout card) {
+        addHold(activity, card);
         Switch swap = new Switch(activity);
         swap.setText(R.string.swap_title);
         swap.setTextSize(15);
@@ -278,6 +321,8 @@ final class Home {
         if (phone != null && deaf()) {
             ((PhoneView) phone).setMood(PhoneView.WORRIED);
         }
+        View hold = activity.getWindow().getDecorView().findViewWithTag(HOLD);
+        if (hold != null) hold.setVisibility(Prefs.gesture(activity).equals("long") ? View.VISIBLE : View.GONE);
         View toggle = activity.getWindow().getDecorView().findViewWithTag(TOGGLE);
         if (toggle != null) {
             ((TextView) toggle).setText(deaf() ? R.string.listen_restart : running ? R.string.btn_stop : R.string.btn_start);

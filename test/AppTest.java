@@ -233,4 +233,60 @@ public class AppTest {
     assertTrue(all, all.contains("Fatto: la Plus Key non fa nulla da sola")); assertFalse(all, all.contains("Snap Key")); assertFalse(all, all.contains("ColorOS")); assertTrue(find(main().getWindow().getDecorView(), "SnapKey Mapper") != null);
     org.robolectric.util.ReflectionHelpers.setStaticField(Build.class, "MANUFACTURER", "robolectric");
   }
+
+  // ---- the long press opens while the key is still down
+  String dn(long down) { return ev(down, down, 1_000_000).replace("ACTION_UP", "ACTION_DOWN"); }
+  @Test public void hold_opens_before_release_and_only_once() throws Exception {
+    allTargets(); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(400); assertEquals(Arrays.asList(), gestures());
+    feed(dn(t)); idle(150); assertEquals("tasto ancora premuto", Arrays.asList("long"), gestures());
+    idle(900); feed(ev(t, t + 1450, 1_000_000)); idle(1500); assertEquals("al rilascio niente di piu", Arrays.asList("long"), gestures());
+    t = SystemClock.uptimeMillis(); feed(dn(t)); idle(700); assertEquals("anche la volta dopo", Arrays.asList("long", "long"), gestures());
+  }
+  @Test public void hold_short_double_and_triple_still_work_with_press_lines() throws Exception {
+    allTargets(); start();
+    for (int n = 1; n <= 3; n++) { for (int i = 0; i < n; i++) { long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(90); feed(ev(t, t + 90, 1_000_000)); idle(200); } idle(1500); }
+    assertEquals(Arrays.asList("single", "double", "triple"), gestures());
+  }
+  @Test public void hold_after_a_short_press_is_only_a_long_one() throws Exception {
+    allTargets(); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(300);
+    t = SystemClock.uptimeMillis(); feed(dn(t)); idle(800); feed(ev(t, t + 800, 1_000_000)); idle(1500); assertEquals(Arrays.asList("long"), gestures());
+  }
+  @Test public void hold_without_press_lines_or_with_old_ones_works_on_release() throws Exception {
+    allTargets(); start(); feed(dn(1_000)); idle(800); assertEquals("riga vecchia", Arrays.asList(), gestures());
+    long t = SystemClock.uptimeMillis(); idle(700); feed(ev(t, t + 700, 1_000_000)); idle(100); assertEquals(Arrays.asList("long"), gestures());
+  }
+  @Test public void hold_lost_release_does_not_block_the_next_press() throws Exception {
+    allTargets(); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(700); idle(5000);
+    t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(1500); assertEquals(Arrays.asList("long", "single"), gestures());
+    assertTrue(Diagnostic.text(app), Diagnostic.text(app).contains("Press line seen: true"));
+  }
+  @Test public void hold_with_no_long_action_or_swap_waits_for_release() throws Exception {
+    set("single", "snapkey:play-pause"); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList(), gestures());
+    allTargets(); Keys.swapped(app, true); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
+  }
+
+  @Test public void hold_time_is_chosen_with_the_slider() throws Exception {
+    allTargets(); Prefs.gesture(app, "single"); start(); MainActivity a = main(); View box = a.getWindow().getDecorView().findViewWithTag("hold-time"); assertEquals("solo con Lunga", View.GONE, box.getVisibility());
+    find(a.getWindow().getDecorView(), "Lunga").performClick(); idle(50); assertEquals(View.VISIBLE, box.getVisibility()); assertTrue(texts(a).toString(), texts(a).contains("Tieni premuto 0,5 secondi"));
+    SeekBar bar = (SeekBar) ((ViewGroup) box).getChildAt(1); bar.setProgress(12); idle(50); assertTrue(texts(a).toString(), texts(a).contains("Tieni premuto 1,5 secondi")); assertEquals(1500, Keys.holdMs(app));
+    long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(1200); assertEquals(Arrays.asList(), gestures()); idle(400); assertEquals(Arrays.asList("long"), gestures()); feed(ev(t, t + 1700, 1_000_000));
+    idle(1000); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(900); feed(ev(t, t + 900, 1_000_000)); idle(2600); assertEquals("0,9 s ora e breve", Arrays.asList("long", "single"), gestures());
+    bar.setProgress(0); assertEquals(300, Keys.holdMs(app)); bar.setProgress(bar.getMax()); assertEquals(2000, Keys.holdMs(app));
+  }
+  @Test public void hold_late_lines_are_judged_by_their_times() throws Exception {
+    allTargets(); start(); long t = SystemClock.uptimeMillis() - 600; feed(dn(t)); idle(10); feed(ev(t, t + 80, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
+    t = SystemClock.uptimeMillis() - 600; feed(dn(t)); idle(250); assertEquals(Arrays.asList("single", "long"), gestures());
+  }
+  @Test public void hold_slow_second_press_without_long_action_keeps_the_single() throws Exception {
+    set("single", "snapkey:play-pause"); set("double", "snapkey:next"); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(220);
+    t = SystemClock.uptimeMillis(); feed(dn(t)); idle(600); feed(ev(t, t + 600, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures());
+  }
+  @Test public void hold_with_swap_opens_at_once_too() throws Exception {
+    set("single", "snapkey:play-pause"); set("long", "snapkey:next"); Keys.swapped(app, true); start(); long t = SystemClock.uptimeMillis(); feed(dn(t)); idle(600); assertEquals(Arrays.asList("single"), gestures());
+    feed(ev(t, t + 900, 1_000_000)); idle(1500); assertEquals(Arrays.asList("single"), gestures()); t = SystemClock.uptimeMillis(); feed(dn(t)); idle(80); feed(ev(t, t + 80, 1_000_000)); idle(200); assertEquals(Arrays.asList("single", "long"), gestures());
+  }
+  @Test public void hold_simple_mode_ignores_press_lines() throws Exception {
+    app.getSharedPreferences("settings", 0).edit().putString("pattern", "side_key").putString("loose", "side_key").apply(); allTargets(); start(); long t = SystemClock.uptimeMillis();
+    feed("D/GpioKeys( 1000: 7): side_key pressed"); feed(dn(t).replace("keyCode=" + KEY, "side_key")); idle(3000); assertEquals(Arrays.asList("single"), gestures());
+  }
 }

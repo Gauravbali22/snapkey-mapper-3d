@@ -4,7 +4,7 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Versione modificata, con interfaccia 3D animata, tema giorno e notte automatico e correzioni.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.2.0, 4,8 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.3.0, 4,8 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: in ascolto, log negati, fermo, notte"></p>
 
@@ -46,6 +46,7 @@ L'app chiede il permesso Internet solo per parlare con il Debug wireless di ques
 
 - Se Android non dà i log, l'app lo dice e propone come rimediare, invece di sembrare in ascolto.
 - "Trova il tuo tasto" salva solo righe che possono funzionare, e funziona anche con righe senza orari.
+- La pressione lunga apre mentre tieni premuto, non al rilascio.
 - Pressioni riconosciute correttamente anche su Android 11 e 12.
 - Pulsante per avviare e fermare l'ascolto, interruttore per invertire singola e lunga.
 - La torcia segue lo stato reale, i link rispettano "Sblocca prima di aprire".

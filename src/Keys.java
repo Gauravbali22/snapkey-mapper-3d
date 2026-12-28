@@ -67,6 +67,39 @@ final class Keys {
                 && !owner.equals("u" + uid / 100000 + "_a" + (uid % 100000 - 10000));
     }
 
+    /** When the key went down, in milliseconds; -1 for any other line. */
+    static long pressed(String line, long now) {
+        if (!line.contains("ACTION_DOWN")) return -1;
+        Matcher down = DOWN_TIME.matcher(line);
+        if (!down.find()) return -1;
+        try {
+            long time = millis(Long.parseLong(down.group(1)), now);
+            return time > 0 ? time : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    static final int HOLD_MIN = 300, HOLD_MAX = 2000, HOLD_STEP = 100;
+
+    /** How long the key is held for a long press, in milliseconds. */
+    static int holdMs(Context context) {
+        return Math.max(HOLD_MIN, Math.min(HOLD_MAX, p(context).getInt("hold_ms", 500)));
+    }
+
+    static void holdMs(Context context, int time) {
+        p(context).edit().putInt("hold_ms", time).apply();
+    }
+
+    /** Remembered for the diagnostic: whether this phone says at once that the key is down. */
+    static void sawDown(Context context) {
+        if (!p(context).getBoolean("down_seen", false)) p(context).edit().putBoolean("down_seen", true).apply();
+    }
+
+    static String diagnostic(Context context, String text) {
+        return text + "\nPress line seen: " + p(context).getBoolean("down_seen", false) + ", swap: " + swapped(context) + ", hold: " + holdMs(context);
+    }
+
     /** {down, up} in milliseconds for the release of a key, {@code null} for a line without them. */
     static long[] times(String line, long now) {
         if (!line.contains("ACTION_UP")) return null;

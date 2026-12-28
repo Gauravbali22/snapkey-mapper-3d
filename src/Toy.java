@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -179,11 +180,23 @@ final class Toy {
         private final RectF r = new RectF();
         private final float dp;
         private final boolean ball;
-        private boolean on;
+        private boolean on, fixed;
 
         Knob(Context context, boolean ball) {
             dp = context.getResources().getDisplayMetrics().density;
             this.ball = ball;
+        }
+
+        /** A slider: a groove that fills up and a yellow ball. */
+        static void dress(SeekBar s) {
+            Knob ball = new Knob(s.getContext(), true);
+            ball.on = true;
+            ball.fixed = true;
+            s.setThumb(ball);
+            s.setThumbOffset(Ui.dp(s.getContext(), 16));
+            s.setSplitTrack(false);
+            s.setProgressDrawable(new Groove(s.getContext()));
+            s.setBackground(null);
         }
 
         static void dress(Switch s) {
@@ -210,7 +223,7 @@ final class Toy {
         @Override protected boolean onStateChange(int[] state) {
             boolean now = false;
             for (int s : state) now |= s == android.R.attr.state_checked;
-            if (now == on) return false;
+            if (fixed || now == on) return false;
             on = now;
             invalidateSelf();
             return true;
@@ -245,6 +258,49 @@ final class Toy {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2.5f * dp);
             paint.setColor(Ui.outline);
+        }
+
+        @Override public void setAlpha(int alpha) {
+        }
+
+        @Override public void setColorFilter(ColorFilter filter) {
+        }
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    private static final class Groove extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final float dp;
+
+        Groove(Context context) {
+            dp = context.getResources().getDisplayMetrics().density;
+        }
+
+        @Override protected boolean onLevelChange(int level) {
+            invalidateSelf();
+            return true;
+        }
+
+        @Override public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            float half = 8 * dp, y = b.exactCenterY(), left = b.left - 4 * dp, right = b.right + 4 * dp;
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Ui.night ? 0xFF3A4178 : 0xFFB9CDE0);
+            r.set(left, y - half, right, y + half);
+            canvas.drawRoundRect(r, half, half, paint);
+            canvas.save();
+            canvas.clipRect(left, y - half, b.left + b.width() * getLevel() / 10000f, y + half);
+            paint.setColor(GREEN);
+            canvas.drawRoundRect(r, half, half, paint);
+            canvas.restore();
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2 * dp);
+            paint.setColor(Ui.outline);
+            canvas.drawRoundRect(r, half, half, paint);
         }
 
         @Override public void setAlpha(int alpha) {
