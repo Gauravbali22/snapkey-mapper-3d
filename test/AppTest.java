@@ -444,10 +444,11 @@ public class AppTest {
     SharedPreferences p = app.getSharedPreferences("settings", 0); set("island1", "https://example.com/a"); set("island3", "https://example.com/b"); set("island7", "https://example.com/nascosta"); p.edit().putInt("bubbles", 6).putBoolean("bubbles_left", true).apply();
     assertEquals(2, Island.count(app)); assertEquals("https://example.com/b", Island.at(app, 1).get(0).value); assertTrue(Island.at(app, 2).isEmpty()); assertTrue(Island.at(app, 6).isEmpty()); assertFalse(p.contains("bubbles"));
   }
-  @Test public void island_capsule_of_the_phone_has_three_buttons_and_falls_back() throws Exception {
-    island(5); set("island2", "snapkey:volume"); assertFalse("solo da Android 16", Island.system(app)); Capsule.show(app); Notification n = Shadows.shadowOf(app.getSystemService(NotificationManager.class)).getNotification(6); assertEquals(3, n.actions.length); assertTrue((n.flags & Notification.FLAG_ONGOING_EVENT) != 0); assertTrue(n.extras.getBoolean("android.requestPromotedOngoing")); assertEquals("Isola", String.valueOf(n.extras.get("android.title")));
-    assertTrue(Shadows.shadowOf(n.actions[0].actionIntent).isActivityIntent()); assertTrue("le azioni tornano all'app", Shadows.shadowOf(n.actions[1].actionIntent).isBroadcastIntent()); assertTrue(Capsule.up(app)); assertFalse(Capsule.promoted(app)); Capsule.hide(app); assertFalse(Capsule.up(app));
-    new Capsule.Tap().onReceive(app, new Intent().setData(Uri.parse("island:7"))); new Capsule.Tap().onReceive(app, new Intent().setData(Uri.parse("island:1")));
+  @Test public void island_opens_at_once_even_for_who_had_chosen_the_capsule() throws Exception {
+    island(5); NotificationManager nm = app.getSystemService(NotificationManager.class); nm.createNotificationChannel(new NotificationChannel("capsule", "Isola", NotificationManager.IMPORTANCE_LOW)); nm.notify(6, new Notification.Builder(app, "capsule").setSmallIcon(R.drawable.ic_tile).build());
+    app.getSharedPreferences("settings", 0).edit().putBoolean("island_system", true).commit(); forget(); Island.open(app); Intent i = Shadows.shadowOf(app).getNextStartedActivity(); assertNotNull("subito, senza capsula", i); assertEquals(IslandActivity.class.getName(), i.getComponent().getClassName());
+    new BootReceiver().onReceive(app, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED)); assertNull(Shadows.shadowOf(nm).getNotification(6)); assertNull(nm.getNotificationChannel("capsule")); assertFalse(app.getSharedPreferences("settings", 0).contains("island_system"));
+    assertFalse("una copia vecchia non la riporta", Backup.parse("{\"snapkey_backup\":1,\"settings\":{\"island_system\":true,\"lang\":\"it\"}}").containsKey("island_system"));
   }
 
   // ==== 2.0: the engine
@@ -518,7 +519,7 @@ public class AppTest {
     View v = null; for (String t : texts(a)) if (t.contains(wrong)) v = find(a.getWindow().getDecorView(), t); assertNotNull(texts(a).toString(), v); assertTrue("si tocca: " + wrong + " / " + texts(a), v.performClick()); assertEquals("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS", next());
   }
   @Test public void v2_island_press_while_it_closes_brings_it_back() throws Exception {
-    IslandActivity a = out(3); set("single", Island.LINK); forget(); assertTrue(IslandActivity.putAway()); assertTrue(IslandActivity.closing()); Island.open(app, false); assertNull("non mentre si chiude", next()); play(600); assertTrue(a.isFinishing()); assertEquals(".IslandActivity", next());
+    IslandActivity a = out(3); set("single", Island.LINK); forget(); assertTrue(IslandActivity.putAway()); assertTrue(IslandActivity.closing()); Island.open(app); assertNull("non mentre si chiude", next()); play(600); assertTrue(a.isFinishing()); assertEquals(".IslandActivity", next());
   }
   @Test public void v2_press_that_opens_the_island_leads_to_its_page() throws Exception {
     set("long", Island.LINK); PressActivity a = open(Robolectric.buildActivity(PressActivity.class, new Intent().putExtra("gesture", "long"))).get(); forget(); press(a.getWindow().getDecorView(), "Isola"); assertEquals(".IslandPageActivity", next());

@@ -31,7 +31,7 @@ final class Diagnostic {
                 .append(", hold: ").append(Keys.holdMs(c)).append(" ms")
                 .append("\nKey: ").append(Prefs.pattern(c)).append(Keys.isLoose(c, Prefs.pattern(c)) ? " (simple)" : "").append(", press line seen: ").append(Keys.downSeen(c)).append("\nSet:");
         for (String gesture : Prefs.GESTURES) all.append(' ').append(gesture).append(' ').append(Prefs.chain(c, gesture).size());
-        all.append("\nIsland: ").append(Island.count(c)).append(Island.system(c) ? ", system " + Capsule.allowed(c) : ", own");
+        all.append("\nIsland: ").append(Island.count(c));
         List<History.Entry> last = History.list(c);
         all.append("\nLast presses:");
         for (History.Entry entry : last.subList(0, Math.min(5, last.size()))) {

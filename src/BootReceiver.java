@@ -11,6 +11,7 @@ public class BootReceiver extends BroadcastReceiver {
         boolean updated = Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction());
         if (!updated && !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;
         Timed.check(c, false);
+        Island.forgetCapsule(c);
         if (!Prefs.active(c) || ListenService.running) return;
         ListenService.warnStopped(c);
         // After an update the updater opens the app. After a restart the notification is enough, unless it cannot be seen.

@@ -4,7 +4,7 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Oppure fa uscire dalla fotocamera un'isola con le tue app e scorciatoie. Interfaccia in vetro smerigliato, tema giorno e notte automatico, aggiornamenti dall'app.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.0, 2,1 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.1, 2,1 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, isola, tema notte, impostazioni"></p>
 
@@ -48,11 +48,9 @@ Puoi spegnere la ricerca in Impostazioni, **Aggiornamento automatico**, e scaric
 
 Sceglila per una pressione, per esempio la lunga: dalla fotocamera esce un'isola nera con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
 
-Da Android 16 puoi scegliere al suo posto la **capsula del telefono** (Live Alerts su OxygenOS e ColorOS 16). La disegna il sistema, quindi con i suoi limiti: al massimo 3 pulsanti, va prima consentita nelle impostazioni delle notifiche e si apre toccandola. Se il telefono non la mostra, si apre l'isola dell'app.
-
 ## Cosa cambia rispetto all'originale
 
-- **Isola** con app e scorciatoie che esce dalla fotocamera, e da Android 16 la capsula del telefono.
+- **Isola** con app e scorciatoie che esce dalla fotocamera.
 - **Aggiornamenti dall'app** e copia delle impostazioni in un file.
 - **Quale tasto usare:** Plus Key (Snap Key), volume su, volume giù o un altro tasto. La stessa pagina mostra dal vivo se il telefono segnala la pressione e quanto dura.
 - **Pressione lunga** mentre tieni premuto, non al rilascio, con la durata scelta da te.

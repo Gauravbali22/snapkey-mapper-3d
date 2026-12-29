@@ -19,7 +19,7 @@ final class Backup {
     static final String NAME = "SnapKey-Mapper.json";
     private static final int VERSION = 1, MOST = 300_000;
     private static final Pattern TEXT = Pattern.compile("(?:single|double|triple|long|island[1-8])(?:\\.s[23])?\\.(?:target_type|link|app_package)|theme|lang|pattern|loose");
-    private static final Pattern SWITCH = Pattern.compile("(?:buzz|unlock)_(?:single|double|triple|long)|down_seen|island_system|auto_update");
+    private static final Pattern SWITCH = Pattern.compile("(?:buzz|unlock)_(?:single|double|triple|long)|down_seen|auto_update");
     private static final Pattern NUMBER = Pattern.compile("hold_ms|island_size");
 
     private Backup() {

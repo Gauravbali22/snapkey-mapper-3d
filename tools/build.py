@@ -32,7 +32,7 @@ import texts,icons
 for k in NEW: NEW[k]+=THEME[k]+(OTHER[k],)+HOLD[k]+texts.T[k]
 KEYS=['log_denied_title','log_denied','finder_unusable','finder_simple','theme_auto','theme_day','theme_night','fail_dnd_other','hold_title','hold_help']+texts.KEYS
 # ---- texts of 2.0
-TR=S+'v2/tr3/'; SRC2=json.load(open(TR+'source.json')); LISTS=json.load(open(TR+'keys.json')); T2={}
+TR=S+'v2/tr4/'; SRC2=json.load(open(TR+'source.json')); LISTS=json.load(open(TR+'keys.json')); T2={}
 for k in NEW:
     q=k[7:] or 'en'; own={} if q in('en','it') else json.load(open(TR+q+'.json')); g=q if q in('en','it') else None
     T2[k]=dict(strings={n:(v[g] if g else own['strings'].get(n) or v['en']) for n,v in SRC2['strings'].items()},
@@ -149,7 +149,7 @@ for f in glob.glob(A+'assets/recipes/**/*.json',recursive=True):
     json.dump(j,open(f,'w'),ensure_ascii=False,separators=(',',':'))
 for f in glob.glob(D+'*.smali'):
     s=open(f).read(); open(f,'w').write(re.sub(r'\n    \.line \d+','',s))
-s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: '+os.environ.get('CODE','25')).replace('versionName: 1.0.18','versionName: '+os.environ.get('NAME','2.0.0')); open(A+'apktool.yml','w').write(s)
+s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: '+os.environ.get('CODE','26')).replace('versionName: 1.0.18','versionName: '+os.environ.get('NAME','2.0.1')); open(A+'apktool.yml','w').write(s)
 import sys; sys.path.insert(0,S)
 from shake import shake
 _,_,gone,_=shake(A+'smali',('io/github/damienllado/','io/github/muntashirakon/','org/conscrypt/','android/sun/'))
@@ -158,20 +158,18 @@ s=open(D+'SetupService.smali').read(); s,n=re.subn(r'const v(\d+), 0x1080050\b',
 s=open(A+'AndroidManifest.xml').read(); P_='    <uses-permission android:name="android.permission.%s"/>\n'; Q='io.github.damienllado.snapkeymapper.'
 def m(a,c):
     global s; assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,c)
-m('    <queries>\n',''.join(P_%n for n in ('WAKE_LOCK','POST_PROMOTED_NOTIFICATIONS','REQUEST_INSTALL_PACKAGES','UPDATE_PACKAGES_WITHOUT_USER_ACTION'))+'    <queries>\n')
+m('    <queries>\n',''.join(P_%n for n in ('WAKE_LOCK','REQUEST_INSTALL_PACKAGES','UPDATE_PACKAGES_WITHOUT_USER_ACTION'))+'    <queries>\n')
 m('        <activity android:exported="false" android:name="%sHistoryActivity"/>\n'%Q,''.join('        <activity android:exported="false" android:name="%s%s"/>\n'%(Q,n) for n in ('SettingsActivity','PressActivity','IslandPageActivity','KeyActivity','AboutActivity')))
 m('%sFinderActivity" android:windowSoftInputMode="adjustPan"/>'%Q,'%sFinderActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>'%Q)
 m('%sRecipeActivity"/>'%Q,'%sRecipeActivity" android:windowSoftInputMode="adjustResize"/>'%Q)
 m('    </application>','''        <activity android:configChanges="keyboard|keyboardHidden" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleInstance" android:name="%sIslandActivity" android:taskAffinity="" android:theme="@style/Bubbles"/>
         <activity android:excludeFromRecents="true" android:exported="false" android:name="%sCameraActivity" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
-        <activity android:excludeFromRecents="true" android:exported="false" android:name="%sCapsule$Open" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay"/>
-        <receiver android:exported="false" android:name="%sCapsule$Tap"/>
         <receiver android:exported="false" android:name="%sUpdater$Receiver">
             <intent-filter android:priority="-1">
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
-    </application>'''%(Q,Q,Q,Q,Q))
+    </application>'''%(Q,Q,Q))
 m('android:extractNativeLibs="false"','android:extractNativeLibs="true"'); open(A+'AndroidManifest.xml','w').write(s)
 print('unused removed',len(unused)); print(sh('java','-jar',S+'tools/apktool.jar','b','-o',B+'raw.apk',A)[-600:])
 KS=os.environ['SNAPKEY_KEY']; PW=os.environ['SNAPKEY_KEY_PASS']

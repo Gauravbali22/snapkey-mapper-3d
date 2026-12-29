@@ -40,26 +40,6 @@
    "it": "Per silenzioso e Non disturbare Android chiede un permesso, una volta sola. Tocca OK e attiva SnapKey Mapper.",
    "en": "For silent and Do Not Disturb, Android asks for a permission, only once. Tap OK and turn on SnapKey Mapper."
   },
-  "island_style": {
-   "it": "Stile",
-   "en": "Style"
-  },
-  "island_own": {
-   "it": "Isola dell'app",
-   "en": "App island"
-  },
-  "island_own_help": {
-   "it": "Esce dalla fotocamera, fino a 8",
-   "en": "Comes out of the camera, up to 8"
-  },
-  "island_system": {
-   "it": "Capsula di ColorOS",
-   "en": "ColorOS capsule"
-  },
-  "island_system_help": {
-   "it": "Quella del telefono, fino a 3",
-   "en": "The phone's own, up to 3"
-  },
   "island_items": {
    "it": "App e scorciatoie",
    "en": "Apps and shortcuts"
@@ -68,17 +48,9 @@
    "it": "Aggiungi",
    "en": "Add"
   },
-  "island_first3": {
-   "it": "La capsula mostra le prime 3.",
-   "en": "The capsule shows the first 3."
-  },
   "island_unset": {
    "it": "Nessuna pressione la apre: scegline una",
    "en": "No press opens it yet: choose one"
-  },
-  "island_allow": {
-   "it": "Per la capsula serve un'autorizzazione del telefono per SnapKey Mapper.",
-   "en": "The capsule needs a permission from the phone for SnapKey Mapper."
   },
   "back": {
    "it": "Indietro",

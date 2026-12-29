@@ -118,7 +118,7 @@ final class Home {
     /** Links wait for the unlock like apps do; a timer, an alarm and the assistant do not need it, and the camera has its own way. */
     static void openLink(Context context, String link, boolean unlockFirst) {
         if (Island.LINK.equals(link)) {
-            Island.open(context, unlockFirst);
+            Island.open(context);
             return;
         }
         if (unlockFirst && !(context instanceof Activity) && !link.startsWith(Actions.SCHEME) && Actions.locked(context)) {

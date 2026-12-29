@@ -1,5 +1,9 @@
 # Novità
 
+## 2.0.1
+
+- **L'isola si apre subito**, già con le icone, appena premi il tasto. Tolta la capsula del telefono, che restava chiusa finché non la toccavi: OxygenOS e ColorOS non permettono alle app di aprirla da sole. Chi l'aveva scelta passa da solo all'isola dell'app, che mostra fino a 8 elementi invece di 3.
+
 ## 2.0.0
 
 - **Isola nuova al posto delle bolle:** esce dalla fotocamera, tiene fino a 8 app o scorciatoie e si riordina trascinando. Le bolle che avevi scelto ci sono già.

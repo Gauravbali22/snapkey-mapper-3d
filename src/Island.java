@@ -1,6 +1,7 @@
 package io.github.damienllado.snapkeymapper;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -80,46 +81,18 @@ final class Island {
         return false;
     }
 
-    // ---- which one
-
-    /** The capsule of the phone exists from Android 16; until then there is only the one of the app. */
-    static boolean canBeSystem() {
-        return android.os.Build.VERSION.SDK_INT >= 36;
+    /** 2.0.0 could use the capsule of the phone, which stays closed until it is tapped. No longer: what it left behind goes away. */
+    static void forgetCapsule(Context context) {
+        if (!p(context).contains("island_system")) return;
+        NotificationManager phone = context.getSystemService(NotificationManager.class);
+        phone.cancel(6);
+        phone.deleteNotificationChannel("capsule");
+        p(context).edit().remove("island_system").apply();
     }
 
-    static boolean system(Context context) {
-        return canBeSystem() && p(context).getBoolean("island_system", false);
-    }
-
-    static void system(Context context, boolean on) {
-        p(context).edit().putBoolean("island_system", on).apply();
-        if (!on) Capsule.hide(context);
-    }
-
-    /** One more press of the key puts it away. */
-    static void open(Context context, boolean unlockFirst) {
-        if (IslandActivity.putAway()) return;
-        // Nothing lights the screen for a capsule: with the screen off the app's own comes out.
-        if (system(context) && count(context) > 0 && Capsule.possible(context)
-                && context.getSystemService(android.os.PowerManager.class).isInteractive()) {
-            if (Capsule.up(context)) {
-                boolean drawn = Capsule.promoted(context);
-                Capsule.hide(context);
-                // Never drawn: this press is not to put it away.
-                if (!drawn) own(context);
-                return;
-            }
-            Capsule.show(context);
-            // Not allowed, or switched off in the phone's settings: the press must open something all the same.
-            Context later = context.getApplicationContext();
-            Fast.MAIN.postDelayed(() -> {
-                if (!Capsule.up(later) || Capsule.promoted(later)) return;
-                Capsule.hide(later);
-                own(later);
-            }, 700);
-            return;
-        }
-        own(context);
+    /** Comes out already open. One more press of the key puts it away. */
+    static void open(Context context) {
+        if (!IslandActivity.putAway()) own(context);
     }
 
     private static void own(Context context) {

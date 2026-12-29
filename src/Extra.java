@@ -20,7 +20,7 @@ final class Extra {
     /** False when the action is one of the original app. */
     static boolean run(Context context, String action) {
         if (Island.LINK.equals(action)) {
-            Island.open(context, true);
+            Island.open(context);
             return true;
         }
         if (VOLUME.equals(action)) {

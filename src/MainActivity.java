@@ -41,6 +41,7 @@ public class MainActivity extends PageActivity {
         // A page rebuilt by a rotation or a new theme must not obey again the tap that first opened it; a web link gives no order.
         if (state != null || Intent.ACTION_VIEW.equals(getIntent().getAction())) getIntent().replaceExtras((Bundle) null);
         super.onCreate(state);
+        Island.forgetCapsule(this);
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && state == null && android.os.Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }

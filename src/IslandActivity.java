@@ -68,7 +68,6 @@ public class IslandActivity extends Activity {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         open = new WeakReference<>(this);
-        Capsule.hide(this);
         since = SystemClock.uptimeMillis();
         setShowWhenLocked(true);
         setTurnScreenOn(true);

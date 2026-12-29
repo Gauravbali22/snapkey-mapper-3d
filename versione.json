@@ -1,10 +1,10 @@
 {
- "code": 25,
- "name": "2.0.0",
- "size": 2146499,
- "sha256": "7d81d2fb4e8c39930ad3167a81661f6cbee95b3c978ce037749470acea1efdf1",
+ "code": 26,
+ "name": "2.0.1",
+ "size": 2134211,
+ "sha256": "4d968017271bccaf0054b65e24e744a9e7fb5fa1fa32a9f4aae6877bb2b39f78",
  "notes": {
-  "it": "Isola nuova dalla fotocamera al posto delle bolle, aggiornamenti dall'app, menu rifatti, copia delle impostazioni, ascolto più leggero.",
-  "en": "New island from the camera instead of the bubbles, updates from the app, rebuilt menus, settings backup, lighter listening."
+  "it": "L'isola si apre subito con le icone, senza doverla toccare. Tolta la capsula del telefono, che restava chiusa.",
+  "en": "The island opens at once with its icons, no tap needed. The phone's capsule, which stayed closed, is gone."
  }
 }

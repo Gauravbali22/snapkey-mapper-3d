@@ -47,8 +47,7 @@ public class IslandPageActivity extends PageActivity {
         Kit.group(list).put(presses, 8, 8);
         if (!any) Kit.note(list, getString(R.string.island_unset)).setTextColor(Ui.warning);
 
-        if (Island.canBeSystem()) style();
-        if (count > 0) main(getString(R.string.target_test), v -> Island.open(this, false));
+        if (count > 0) main(getString(R.string.target_test), v -> Island.open(this));
         else foot.setVisibility(View.GONE);
     }
 
@@ -151,28 +150,6 @@ public class IslandPageActivity extends PageActivity {
         new AlertDialog.Builder(this).setMessage(getString(R.string.share_confirm, Prefs.gestureLabel(this, gesture)) + " " + getString(R.string.island_title)
                         + "\n\n" + getString(R.string.target_title) + ": " + Home.summary(this, now))
                 .setPositiveButton(android.R.string.ok, (d, w) -> set.run()).setNegativeButton(android.R.string.cancel, null).show();
-    }
-
-    /** From Android 16 the phone can show its own capsule, for apps it allows. */
-    private void style() {
-        boolean system = Island.system(this);
-        Kit.header(list, getString(R.string.island_style));
-        Kit.Group group = Kit.group(list);
-        radio(group, getString(R.string.island_own), getString(R.string.island_own_help), !system, v -> {
-            Island.system(this, false);
-            refresh();
-        });
-        radio(group, getString(R.string.island_system), getString(R.string.island_system_help), system, v -> {
-            Island.system(this, true);
-            refresh();
-        });
-        if (!system) return;
-        if (Capsule.allowed(this) && Capsule.possible(this)) {
-            if (Island.count(this) > 3) Kit.note(list, getString(R.string.island_first3));
-            return;
-        }
-        Kit.note(list, getString(R.string.island_allow)).setTextColor(Ui.warning);
-        Ui.add(list, Ui.button(this, getString(R.string.perm_allow), false, v -> Capsule.openSwitch(this)), 12);
     }
 
     static Kit.Row radio(Kit.Group group, String name, String detail, boolean on, View.OnClickListener action) {
