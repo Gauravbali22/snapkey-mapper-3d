@@ -46,7 +46,7 @@ Puoi spegnere la ricerca in Impostazioni, **Aggiornamento automatico**, e scaric
 
 ## L'isola
 
-Sceglila per una pressione, per esempio la lunga: dalla fotocamera esce un'isola nera con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
+Sceglila per una pressione, per esempio la lunga: dalla fotocamera esce un'isola di vetro smerigliato con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
 
 ## Cosa cambia rispetto all'originale
 
