@@ -39,6 +39,9 @@ final class Ui {
     static int soft;
     static int outline;
     static int pane;
+    /** Arrows, handles and hints of what can be tapped; what to look at; what went wrong. */
+    static int faint, warning, error;
+    static Typeface medium;
 
     Ui() {
     }
@@ -48,15 +51,19 @@ final class Ui {
         night = z;
         bg = z ? 0xFF0B1420 : 0xFFEFF5F9;
         card = z ? 0x24FFFFFF : 0x99FFFFFF;
-        pane = z ? 0x66223244 : 0x94FFFFFF;
+        pane = z ? 0xB81A2632 : 0xCCFFFFFF;
         ink = z ? 0xFFF3F7FA : 0xFF0E1A24;
         muted = z ? 0xFFB9C6D2 : 0xFF41515F;
-        line = z ? 0x29FFFFFF : 0x1F1B3A52;
+        faint = z ? 0xFF8D9AA6 : 0xFF6F7C88;
+        line = z ? 0x1FFFFFFF : 0x1A0E1A24;
         outline = line;
-        accent = z ? 0xFF6BE3B8 : 0xFF08664E;
-        accentInk = 0xFFFFFFFF;
-        soft = z ? 0x1FFFFFFF : 0x80FFFFFF;
-        display = Typeface.create(Typeface.SANS_SERIF, 650, false);
+        accent = z ? 0xFF6BE3B8 : 0xFF0A6B53;
+        accentInk = z ? 0xFF04261B : 0xFFFFFFFF;
+        warning = z ? 0xFFFFC98A : 0xFF8A4300;
+        error = z ? 0xFFFFB3B3 : 0xFFB3261E;
+        soft = z ? 0x1FFFFFFF : 0x0F0E1A24;
+        display = Typeface.create(Typeface.SANS_SERIF, 600, false);
+        medium = Typeface.create(Typeface.SANS_SERIF, 500, false);
         mono = Typeface.MONOSPACE;
     }
 
@@ -81,6 +88,8 @@ final class Ui {
     /** The same key and system have other names on OnePlus: use the ones written on that phone. */
     static String brand(String text) {
         if (text == null || !android.os.Build.MANUFACTURER.equalsIgnoreCase("OnePlus")) return text;
+        // Where both names are given there is nothing to change.
+        if (text.contains("Plus Key")) return text;
         return text.replace("Snap Key", "Plus Key").replace("ColorOS", "OxygenOS");
     }
 
@@ -112,14 +121,14 @@ final class Ui {
     }
 
     static TextView button(Context context, String str, boolean z, View.OnClickListener onClickListener) {
-        TextView text = new Glass.Button(context, z ? Glass.PRIMARY : night ? 0x33FFFFFF : 0xBFFFFFFF, 16);
+        TextView text = new Glass.Button(context, z ? accent : soft, 26);
         text.setText(brand(str));
         text.setTextSize(16.0f);
         text.setTextColor(z ? accentInk : ink);
         text.setTypeface(display);
         text.setGravity(17);
         text.setMinHeight(dp(context, 52.0f));
-        text.setPadding(dp(context, 18.0f), dp(context, 6.0f), dp(context, 18.0f), dp(context, 6.0f));
+        text.setPadding(dp(context, 20.0f), dp(context, 6.0f), dp(context, 20.0f), dp(context, 6.0f));
         text.setOnClickListener(onClickListener);
         return text;
     }
@@ -132,7 +141,7 @@ final class Ui {
         editText.setTextColor(ink);
         editText.setHintTextColor(muted);
         editText.setTypeface(mono);
-        editText.setBackground(shape(context, soft, 14.0f, line));
+        editText.setBackground(shape(context, soft, 12.0f, line));
         editText.setPadding(dp(context, 14.0f), dp(context, 12.0f), dp(context, 14.0f), dp(context, 12.0f));
         editText.setInputType(17);
         return editText;
@@ -254,8 +263,8 @@ final class Ui {
         float f = i;
         int dp = dp(context, 0.22f * f);
         imageView.setPadding(dp, dp, dp, dp);
-        imageView.setBackground(shape(context, app.system ? night ? 0x29FFFFFF : 0xCCFFFFFF : 0xF2FFFFFF, f * 0.3f, app.system ? 0 : line));
-        if (app.system && night) imageView.setColorFilter(accent);
+        imageView.setBackground(shape(context, app.system ? soft : 0xF2FFFFFF, f * 0.3f, app.system ? 0 : line));
+        if (app.system) imageView.setColorFilter(ink);
         if (app.system || !app.installed(context)) return imageView;
         // The real icon takes its place as soon as Android has read it.
         final Context appContext = context.getApplicationContext();
@@ -265,6 +274,7 @@ final class Ui {
             }
         }, new Fast.Shown() {
             @Override public void shown() {
+                imageView.clearColorFilter();
                 imageView.setPadding(0, 0, 0, 0);
                 imageView.setBackground(null);
             }
@@ -298,10 +308,10 @@ final class Ui {
     static ImageView badge(Context context, int drawable, int i) {
         ImageView own = new ImageView(context);
         own.setImageResource(drawable);
-        own.setColorFilter(accent);
-        int edge = dp(context, 0.22f * i);
+        own.setColorFilter(ink);
+        int edge = dp(context, 0.21f * i);
         own.setPadding(edge, edge, edge, edge);
-        own.setBackground(shape(context, night ? 0x29FFFFFF : 0xCCFFFFFF, i * 0.3f, 0));
+        own.setBackground(shape(context, soft, i * 0.3f, 0));
         return own;
     }
 
@@ -312,29 +322,25 @@ final class Ui {
         if (!step.app && (forLink = Recipes.forLink(context, step.value)) != null) {
             return logo(context, forLink.app, i);
         }
-        ImageView imageView = new ImageView(context);
-        if (step.app) {
-            final Context appContext = context.getApplicationContext();
-            final String name = step.value;
-            Fast.icon(imageView, "pkg:" + name, new Fast.Loader() {
-                @Override public Drawable load() {
-                    try {
-                        return appContext.getPackageManager().getApplicationIcon(name);
-                    } catch (android.content.pm.PackageManager.NameNotFoundException gone) {
-                        return null;
-                    }
+        final Context appContext = context.getApplicationContext();
+        // Until it is read, or when it is gone, a drawing says what kind of thing it is.
+        final ImageView view = badge(context, step.app ? R.drawable.i_apps : R.drawable.i_link, i);
+        Fast.icon(view, (step.app ? "pkg:" : "link:") + step.value, () -> {
+            android.content.pm.PackageManager packages = appContext.getPackageManager();
+            if (step.app) {
+                try {
+                    return packages.getApplicationIcon(step.value);
+                } catch (android.content.pm.PackageManager.NameNotFoundException gone) {
+                    return null;
                 }
-            }, null);
-            return imageView;
-        }
-        try {
-        ResolveInfo resolveActivity = context.getPackageManager().resolveActivity(Prefs.intent(context, step.value), 65536);
-        if (resolveActivity != null && !resolveActivity.activityInfo.packageName.equals("android")) {
-            imageView.setImageDrawable(resolveActivity.activityInfo.applicationInfo.loadIcon(context.getPackageManager()));
-        }
-        } catch (RuntimeException invalid) {
-            return imageView;
-        }
-        return imageView;
+            }
+            ResolveInfo opens = packages.resolveActivity(Prefs.intent(appContext, step.value), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return opens == null || opens.activityInfo.packageName.equals("android") ? null : opens.activityInfo.applicationInfo.loadIcon(packages);
+        }, () -> {
+            view.clearColorFilter();
+            view.setPadding(0, 0, 0, 0);
+            view.setBackground(null);
+        });
+        return view;
     }
 }

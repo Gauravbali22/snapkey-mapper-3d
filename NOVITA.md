@@ -1,5 +1,17 @@
 # Novità
 
+## 2.0.0
+
+- **Isola nuova al posto delle bolle:** esce dalla fotocamera, tiene fino a 8 app o scorciatoie e si riordina trascinando. Le bolle che avevi scelto ci sono già.
+- **Capsula del telefono:** da Android 16 puoi usare quella di sistema (Live Alerts), fino a 3 pulsanti, se il telefono la consente.
+- **Aggiornamenti dall'app:** cerca e scarica da sola le versioni nuove, per installarle basta un tocco.
+- **Menu rifatti:** ogni cosa sta in un posto solo. Una pagina per ogni pressione, una per l'isola, una per le impostazioni.
+- **Copia delle impostazioni** in un file, da ripristinare quando vuoi.
+- **Ascolto più affidabile e leggero:** legge solo le righe di sistema. Se Android lo ferma o gli toglie i log, te lo dice.
+- **Fotocamera a telefono bloccato** senza sbloccare. Gli altri link chiedono prima lo sblocco.
+
+Si installa sopra la 1.4.0 e tiene scorciatoie e permessi.
+
 ## 1.4.0
 
 - **Grafica nuova:** vetro smerigliato, pulita, senza personaggio. Giorno e notte automatici, icona nuova.

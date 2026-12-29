@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Ajustes",
+  "state_on": "Escuchando",
+  "island_title": "Isla",
+  "island_empty": "Añade apps y atajos",
+  "press_failed": "La última vez no funcionó: %1$s",
+  "choose": "Elegir una acción",
+  "way_app": "App",
+  "shortcuts": "Atajos",
+  "way_link": "Enlace",
+  "dnd_ask": "Para el modo silencio y No molestar, Android pide un permiso, una sola vez. Toca Aceptar y activa SnapKey Mapper.",
+  "island_style": "Estilo",
+  "island_own": "Isla de la app",
+  "island_own_help": "Sale de la cámara, hasta 8",
+  "island_system": "Cápsula de ColorOS",
+  "island_system_help": "La del teléfono, hasta 3",
+  "island_items": "Apps y atajos",
+  "island_add": "Añadir",
+  "island_first3": "La cápsula muestra los 3 primeros.",
+  "island_unset": "Ninguna pulsación la abre: elige una",
+  "island_allow": "La cápsula necesita un permiso del teléfono para SnapKey Mapper.",
+  "back": "Atrás",
+  "sec_key": "Tecla",
+  "sec_look": "Aspecto",
+  "sec_data": "Actualizaciones y copias",
+  "sec_help": "Ayuda",
+  "theme_title": "Tema",
+  "upd_title": "Actualizaciones",
+  "upd_check": "Versión %1$s: toca para comprobar",
+  "upd_checking": "Comprobando…",
+  "upd_ok": "Versión %1$s, la más reciente",
+  "upd_loading": "Descargando la versión %1$s: %2$d %%",
+  "upd_ready": "Versión %1$s lista: toca para instalarla",
+  "upd_failed": "No se pudo comprobar: toca para reintentarlo",
+  "upd_auto": "Actualizaciones automáticas",
+  "upd_auto_help": "Busca y descarga sola las versiones nuevas. Basta un toque para instalarlas.",
+  "upd_allow": "Android pide una sola vez permiso para instalar: activa SnapKey Mapper y vuelve aquí.",
+  "backup_save": "Guardar una copia",
+  "backup_save_help": "Pulsaciones, isla y ajustes en un archivo",
+  "backup_load": "Restaurar una copia",
+  "backup_confirm": "¿Reemplazar las pulsaciones, la isla y los ajustes por esta copia?",
+  "backup_use": "Restaurar",
+  "backup_saved": "Copia guardada",
+  "backup_loaded": "Copia restaurada",
+  "backup_bad": "Este archivo no es una copia de seguridad de SnapKey Mapper.",
+  "backup_newer": "Esta copia viene de una versión más reciente: actualiza la app e inténtalo de nuevo.",
+  "check_ok": "Todo en orden",
+  "check_bad": "Hay algo que arreglar",
+  "check_log": "Lectura del registro",
+  "check_notif": "Notificaciones",
+  "check_native": "Acción del teléfono en la tecla",
+  "check_done": "Hecho",
+  "check_missing": "Por arreglar: toca aquí",
+  "diag_help": "Datos técnicos para pegar en un mensaje a quien te ayude. No dicen qué apps y enlaces has elegido.",
+  "about_title": "Información",
+  "about_text": "Versión modificada de SnapKey Mapper, la app creada por Damien-llado. Licencia MIT.",
+  "about_licenses": "Licencias",
+  "state_off": "Detenido",
+  "state_deaf": "No detecta la tecla",
+  "presses": "Pulsaciones",
+  "press_empty": "Elige lo que hace",
+  "items_count": "Elementos: %1$d",
+  "items_of": "%1$d de %2$d",
+  "move_up": "Mover arriba",
+  "move_down": "Mover abajo",
+  "upd_done": "Actualizada a la versión %1$s",
+  "upd_installing": "Instalando la versión %1$s…",
+  "upd_space": "No hay espacio suficiente en el teléfono: libera un poco e inténtalo de nuevo",
+  "upd_not_installed": "La instalación ha fallado: toca para reintentarlo",
+  "upd_channel": "Versiones nuevas",
+  "options": "Opciones",
+  "log_denied": "Espera un minuto, toca «%s» y elige Permitir.",
+  "step_add": "Añadir otra acción",
+  "target_test": "Probar",
+  "native_long_used": "El teléfono ya hace algo con la pulsación larga de la Snap Key: se ejecutarían las dos cosas. En sus ajustes, pon esa acción en Ninguna.",
+  "target_link_help": "Una dirección web o un enlace que abre un punto concreto de una app.",
+  "err_invalid_intent": "Este enlace no es válido",
+  "island_help": "Tus apps y atajos en la parte superior de la pantalla: toca lo que necesites.",
+  "buzz_title": "Vibrar al pulsar",
+  "unlock_help": "Con el teléfono bloqueado, pide desbloquearlo antes. La linterna, los sonidos y la música funcionan igualmente.",
+  "theme_auto": "Automático",
+  "theme_day": "Claro",
+  "theme_night": "Oscuro",
+  "report_entry": "¿Algo no funciona?",
+  "diag_copied": "Copiado: pégalo en un mensaje a quien te ayude",
+  "menu_help": "Guía y sitio web del autor",
+  "menu_support": "Apoyar al autor",
+  "finder_title": "¿No aparece tu tecla?",
+  "finder_intro": "Graba lo que escribe el teléfono cuando pulsas la tecla y luego toca la línea correcta: la app aprende a reconocer tu tecla.",
+  "capture_start": "Iniciar la grabación",
+  "capture_stop": "Detener la grabación",
+  "finder_replace_title": "¿Usar esta tecla?",
+  "finder_replace_text": "Actual: %1$s\nNueva: %2$s\n\nSi la tecla ya funciona, conserva la actual.",
+  "toast_pattern_saved": "Tecla guardada",
+  "setup_native_title": "Desactiva la acción del teléfono en la Snap Key",
+  "wiz_overlay_text": "Permite que la tecla abra lo que has elegido aunque la pantalla esté apagada o haya otra app delante. Toca el botón, luego SnapKey Mapper en la lista, y activa el interruptor.",
+  "wiz_done_text": "Ya puedes desactivar la depuración inalámbrica. Ahora elige lo que abre la tecla.",
+  "notif_listening_text": "Pulsa la tecla para abrir lo que has elegido",
+  "notif_count": "Pulsaciones detectadas: %1$d"
+ },
+ "steps_finder": [
+  "Toca «Iniciar la grabación».",
+  "Pulsa la tecla 3 veces, con unos segundos de separación.",
+  "Toca «Detener la grabación».",
+  "En la lista, toca la línea que ha reaparecido con cada pulsación."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Linterna"
+  },
+  "actions-ringer": {
+   "desc": "Cada pulsación pasa al modo siguiente: sonido, vibración y luego silencio."
+  },
+  "actions-ring": {
+   "title": "Sonido"
+  },
+  "actions-silent": {
+   "desc": "Pone el teléfono en silencio, esté en el modo que esté."
+  },
+  "actions-silent-for": {
+   "desc": "Silencio ahora y, cuando pasa el tiempo, vuelta al modo que tenías: una reunión, una película."
+  },
+  "actions-play-pause": {
+   "title": "Reproducir o pausar"
+  },
+  "actions-dnd": {
+   "title": "No molestar",
+   "desc": "Cada pulsación activa o desactiva No molestar; las llamadas prioritarias pasan igualmente. Si lo has activado desde el teléfono, solo se desactiva allí."
+  },
+  "actions-volume": {
+   "title": "Volumen"
+  },
+  "actions-island": {
+   "title": "Isla",
+   "desc": "Abre tus apps y atajos en la parte superior de la pantalla."
+  }
+ }
+}

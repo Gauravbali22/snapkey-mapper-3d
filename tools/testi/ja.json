@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "設定",
+  "state_on": "待機中",
+  "island_title": "アイランド",
+  "island_empty": "アプリとショートカットを追加",
+  "press_failed": "前回は動作しませんでした：%1$s",
+  "choose": "アクションを選択",
+  "way_app": "アプリ",
+  "shortcuts": "ショートカット",
+  "way_link": "リンク",
+  "dnd_ask": "サイレントとサイレント モード（DND）には、Android の許可が 1 回だけ必要です。「OK」をタップして SnapKey Mapper をオンにしてください。",
+  "island_style": "スタイル",
+  "island_own": "アプリのアイランド",
+  "island_own_help": "カメラから出てきます。最大 8 個",
+  "island_system": "ColorOS のカプセル",
+  "island_system_help": "スマートフォン標準。最大 3 個",
+  "island_items": "アプリとショートカット",
+  "island_add": "追加",
+  "island_first3": "カプセルには最初の 3 個が表示されます。",
+  "island_unset": "まだどの押し方でも開きません。1 つ選んでください",
+  "island_allow": "カプセルを使うには、スマートフォンで SnapKey Mapper に許可を与える必要があります。",
+  "back": "戻る",
+  "sec_key": "キー",
+  "sec_look": "外観",
+  "sec_data": "アップデートとバックアップ",
+  "sec_help": "ヘルプ",
+  "theme_title": "テーマ",
+  "upd_title": "アップデート",
+  "upd_check": "バージョン %1$s：タップして確認",
+  "upd_checking": "確認中…",
+  "upd_ok": "バージョン %1$s（最新）",
+  "upd_loading": "バージョン %1$s をダウンロード中：%2$d%%",
+  "upd_ready": "バージョン %1$s の準備完了：タップしてインストール",
+  "upd_failed": "確認できませんでした。タップして再試行",
+  "upd_auto": "自動アップデート",
+  "upd_auto_help": "新しいバージョンを自動で探してダウンロードします。1 回のタップでインストールできます。",
+  "upd_allow": "Android がインストールの許可を一度だけ求めます。SnapKey Mapper をオンにしてから、ここに戻ってください。",
+  "backup_save": "バックアップを保存",
+  "backup_save_help": "押し方、アイランド、設定を 1 つのファイルに",
+  "backup_load": "バックアップを復元",
+  "backup_confirm": "押し方、アイランド、設定をこのバックアップで置き換えますか？",
+  "backup_use": "復元",
+  "backup_saved": "バックアップを保存しました",
+  "backup_loaded": "バックアップを復元しました",
+  "backup_bad": "このファイルは SnapKey Mapper のバックアップではありません。",
+  "backup_newer": "このバックアップは新しいバージョンのものです。アプリを更新してもう一度お試しください。",
+  "check_ok": "問題ありません",
+  "check_bad": "対応が必要な項目があります",
+  "check_log": "ログの読み取り",
+  "check_notif": "通知",
+  "check_native": "スマートフォン本来のキー操作",
+  "check_done": "完了",
+  "check_missing": "対応が必要：ここをタップ",
+  "diag_help": "サポートしてくれる人に貼り付けて送る技術情報です。選んだアプリやリンクは含まれません。",
+  "about_title": "このアプリについて",
+  "about_text": "Damien-llado が作成したアプリ、SnapKey Mapper の改変版です。MIT ライセンス。",
+  "about_licenses": "ライセンス",
+  "state_off": "停止中",
+  "state_deaf": "キーを検出できません",
+  "presses": "押し方",
+  "press_empty": "動作を選択",
+  "items_count": "項目：%1$d 件",
+  "items_of": "%1$d / %2$d",
+  "move_up": "上に移動",
+  "move_down": "下に移動",
+  "upd_done": "バージョン %1$s にアップデートしました",
+  "upd_installing": "バージョン %1$s をインストール中…",
+  "upd_space": "スマートフォンの空き容量が足りません。空きを増やしてもう一度お試しください",
+  "upd_not_installed": "インストールできませんでした。タップして再試行",
+  "upd_channel": "新しいバージョン",
+  "options": "オプション",
+  "log_denied": "1 分待ってから「%s」をタップし、「許可」を選んでください。",
+  "step_add": "別のアクションを追加",
+  "target_test": "試す",
+  "native_long_used": "Snap Key の長押しには、すでにスマートフォン本来の操作が割り当てられていて、このままだと両方が動作します。スマートフォンの設定で、その操作を「なし」にしてください。",
+  "target_link_help": "ウェブアドレス、またはアプリ内の特定の場所を開くリンク。",
+  "err_invalid_intent": "このリンクは無効です",
+  "island_help": "アプリとショートカットを画面の上部に表示します。使いたいものをタップしてください。",
+  "buzz_title": "押したときに振動",
+  "unlock_help": "ロック中は、先にロック解除を求めます。ライト、音、音楽はロック中でも動作します。",
+  "theme_auto": "自動",
+  "theme_day": "ライト",
+  "theme_night": "ダーク",
+  "report_entry": "うまく動きませんか？",
+  "diag_copied": "コピーしました。サポートしてくれる人に貼り付けて送ってください",
+  "menu_help": "ガイドと作者のウェブサイト",
+  "menu_support": "作者を支援する",
+  "finder_title": "キーが一覧にありませんか？",
+  "finder_intro": "キーを押したときにスマートフォンが書き込む内容を記録し、該当する行をタップしてください。アプリがキーを覚えます。",
+  "capture_start": "記録を開始",
+  "capture_stop": "記録を停止",
+  "finder_replace_title": "このキーを使いますか？",
+  "finder_replace_text": "現在：%1$s\n新規：%2$s\n\nキーがすでに動いている場合は、現在のものをそのまま使ってください。",
+  "toast_pattern_saved": "キーを保存しました",
+  "setup_native_title": "スマートフォン本来の Snap Key 操作をオフにする",
+  "wiz_overlay_text": "画面がオフのときや別のアプリを使っているときでも、選んだものをキーで開けるようにします。ボタンをタップし、一覧で SnapKey Mapper を選んで、スイッチをオンにしてください。",
+  "wiz_done_text": "ワイヤレス デバッグはオフにしてかまいません。次に、キーで開くものを選んでください。",
+  "notif_listening_text": "キーを押すと、選んだものが開きます",
+  "notif_count": "押した回数：%1$d 回"
+ },
+ "steps_finder": [
+  "「記録を開始」をタップします。",
+  "数秒おきにキーを 3 回押します。",
+  "「記録を停止」をタップします。",
+  "一覧で、押すたびに出てきた行をタップします。"
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "ライト"
+  },
+  "actions-ringer": {
+   "desc": "押すたびに次のモードに切り替わります：着信音、バイブ、サイレント。"
+  },
+  "actions-ring": {
+   "title": "着信音"
+  },
+  "actions-silent": {
+   "desc": "今のモードに関係なく、サイレントに切り替えます。"
+  },
+  "actions-silent-for": {
+   "desc": "すぐにサイレントにし、時間が過ぎると元のモードに戻します。会議や映画に。"
+  },
+  "actions-play-pause": {
+   "title": "再生または一時停止"
+  },
+  "actions-dnd": {
+   "title": "サイレント モード（DND）",
+   "desc": "押すたびにサイレント モード（DND）をオン・オフします。優先する通話は届きます。スマートフォン側でオンにした場合は、そちらでしかオフにできません。"
+  },
+  "actions-volume": {
+   "title": "音量"
+  },
+  "actions-island": {
+   "title": "アイランド",
+   "desc": "アプリとショートカットを画面の上部に表示します。"
+  }
+ }
+}

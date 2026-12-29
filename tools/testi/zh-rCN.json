@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "设置",
+  "state_on": "正在监听",
+  "island_title": "快捷岛",
+  "island_empty": "添加应用和快捷方式",
+  "press_failed": "上次没有成功：%1$s",
+  "choose": "选择操作",
+  "way_app": "应用",
+  "shortcuts": "快捷方式",
+  "way_link": "链接",
+  "dnd_ask": "使用静音和勿扰模式时，Android 会请求授权，只需一次。点按“确定”，然后开启 SnapKey Mapper。",
+  "island_style": "样式",
+  "island_own": "应用自带的快捷岛",
+  "island_own_help": "从摄像头处展开，最多 8 个",
+  "island_system": "ColorOS 胶囊",
+  "island_system_help": "手机自带，最多 3 个",
+  "island_items": "应用和快捷方式",
+  "island_add": "添加",
+  "island_first3": "胶囊只显示前 3 个。",
+  "island_unset": "还没有按法能打开它：请选择一种",
+  "island_allow": "使用胶囊需要在手机上授予 SnapKey Mapper 一项权限。",
+  "back": "返回",
+  "sec_key": "按键",
+  "sec_look": "外观",
+  "sec_data": "更新和备份",
+  "sec_help": "帮助",
+  "theme_title": "主题",
+  "upd_title": "更新",
+  "upd_check": "版本 %1$s：点按检查更新",
+  "upd_checking": "正在检查…",
+  "upd_ok": "版本 %1$s，已是最新",
+  "upd_loading": "正在下载版本 %1$s：%2$d%%",
+  "upd_ready": "版本 %1$s 已就绪：点按即可安装",
+  "upd_failed": "检查失败：点按重试",
+  "upd_auto": "自动更新",
+  "upd_auto_help": "自动查找并下载新版本，点按一下即可安装。",
+  "upd_allow": "Android 会请求一次安装权限：开启 SnapKey Mapper，然后回到这里。",
+  "backup_save": "保存备份",
+  "backup_save_help": "按键操作、快捷岛和设置都在一个文件里",
+  "backup_load": "恢复备份",
+  "backup_confirm": "用此备份替换当前的按键操作、快捷岛和设置？",
+  "backup_use": "恢复",
+  "backup_saved": "备份已保存",
+  "backup_loaded": "备份已恢复",
+  "backup_bad": "此文件不是 SnapKey Mapper 的备份。",
+  "backup_newer": "此备份来自更新版本的应用：请更新应用后重试。",
+  "check_ok": "一切正常",
+  "check_bad": "有问题需要处理",
+  "check_log": "日志读取",
+  "check_notif": "通知",
+  "check_native": "手机自带的按键操作",
+  "check_done": "已完成",
+  "check_missing": "需要处理：点按此处",
+  "diag_help": "技术信息，可粘贴发送给帮助你的人。不会透露你选择了哪些应用和链接。",
+  "about_title": "关于",
+  "about_text": "SnapKey Mapper 的修改版，原应用由 Damien-llado 创建。MIT 许可证。",
+  "about_licenses": "许可证",
+  "state_off": "已停止",
+  "state_deaf": "无法检测按键",
+  "presses": "按键操作",
+  "press_empty": "选择要做什么",
+  "items_count": "项目：%1$d 个",
+  "items_of": "%1$d/%2$d",
+  "move_up": "上移",
+  "move_down": "下移",
+  "upd_done": "已更新到版本 %1$s",
+  "upd_installing": "正在安装版本 %1$s…",
+  "upd_space": "手机存储空间不足：请清理一些空间后重试",
+  "upd_not_installed": "安装失败：点按重试",
+  "upd_channel": "新版本",
+  "options": "选项",
+  "log_denied": "请等待一分钟，点按“%s”，然后选择“允许”。",
+  "step_add": "再添加一个操作",
+  "target_test": "试一试",
+  "native_long_used": "长按 Snap Key 时，手机本身已有操作：两者都会执行。请在手机设置中将该操作设为“无”。",
+  "target_link_help": "网址，或能打开应用内某个具体位置的链接。",
+  "err_invalid_intent": "此链接无效",
+  "island_help": "你的应用和快捷方式显示在屏幕顶部：点按需要的那个即可。",
+  "buzz_title": "按下时振动",
+  "unlock_help": "手机锁定时，会先要求解锁。手电筒、声音和音乐无需解锁即可执行。",
+  "theme_auto": "自动",
+  "theme_day": "浅色",
+  "theme_night": "深色",
+  "report_entry": "遇到问题了？",
+  "diag_copied": "已复制：粘贴发送给帮助你的人",
+  "menu_help": "使用指南和作者网站",
+  "menu_support": "支持作者",
+  "finder_title": "列表中没有你的按键？",
+  "finder_intro": "录下你按键时手机写入的内容，然后点按正确的那一行：应用就能学会识别它。",
+  "capture_start": "开始录制",
+  "capture_stop": "停止录制",
+  "finder_replace_title": "使用此按键？",
+  "finder_replace_text": "当前：%1$s\n新的：%2$s\n\n如果按键已经可用，请保留当前的按键。",
+  "toast_pattern_saved": "按键已保存",
+  "setup_native_title": "关闭手机自带的 Snap Key 操作",
+  "wiz_overlay_text": "这样即使屏幕关闭或正在使用其他应用，按键也能打开你选择的内容。点按按钮，在列表中选择 SnapKey Mapper，然后打开开关。",
+  "wiz_done_text": "你可以关闭无线调试了。现在选择按键要打开的内容。",
+  "notif_listening_text": "按下按键即可打开你选择的内容",
+  "notif_count": "已检测到 %1$d 次按键"
+ },
+ "steps_finder": [
+  "点按“开始录制”。",
+  "按下按键 3 次，每次间隔几秒。",
+  "点按“停止录制”。",
+  "在列表中，点按每次按键都会出现的那一行。"
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "手电筒"
+  },
+  "actions-ringer": {
+   "desc": "每按一次切换到下一个模式：响铃、振动，然后静音。"
+  },
+  "actions-ring": {
+   "title": "响铃"
+  },
+  "actions-silent": {
+   "desc": "无论之前是什么模式，都切换到静音。"
+  },
+  "actions-silent-for": {
+   "desc": "立即静音，时间到后恢复之前的模式：开会、看电影。"
+  },
+  "actions-play-pause": {
+   "title": "播放或暂停"
+  },
+  "actions-dnd": {
+   "title": "勿扰模式",
+   "desc": "每按一次开启或关闭勿扰模式；优先来电仍会响。如果是在手机上开启的，则只能在手机上关闭。"
+  },
+  "actions-volume": {
+   "title": "音量"
+  },
+  "actions-island": {
+   "title": "快捷岛",
+   "desc": "在屏幕顶部显示你的应用和快捷方式。"
+  }
+ }
+}

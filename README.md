@@ -2,11 +2,11 @@
 
 # SnapKey Mapper, versione modificata
 
-Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Interfaccia in vetro smerigliato, tema giorno e notte automatico, bolle "Snap Island" e correzioni.
+Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Oppure fa uscire dalla fotocamera un'isola con le tue app e scorciatoie. Interfaccia in vetro smerigliato, tema giorno e notte automatico, aggiornamenti dall'app.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 1.4.0, 2,1 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.0, 2,1 MB, Android 11 o successivo)
 
-<p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, Snap Island, scelta del tasto, notte"></p>
+<p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, isola, tema notte, impostazioni"></p>
 
 ## Installazione
 
@@ -38,21 +38,30 @@ adb shell pm grant io.github.damienllado.snapkeymapper android.permission.READ_L
 
 ## Aggiornamenti
 
-Il link qui sopra porta sempre all'ultima versione, elencata in [NOVITA.md](NOVITA.md). Le versioni nuove si installano sopra la precedente e tengono le scorciatoie.
+Dalla 2.0 l'app cerca da sola le versioni nuove, una volta al giorno, e con il Wi-Fi le scarica in anticipo. Per installarle basta un tocco su **Aggiornamenti**. La prima volta Android chiede di consentire all'app di installare aggiornamenti. Dopo ogni aggiornamento l'app si riapre e Android chiede di nuovo l'accesso ai log: scegli Consenti.
 
-L'app chiede il permesso Internet solo per parlare con il Debug wireless di questo stesso telefono. Non invia niente a nessuno e non controlla da sola gli aggiornamenti.
+Puoi spegnere la ricerca in Impostazioni, **Aggiornamento automatico**, e scaricare a mano dal link qui sopra: porta sempre all'ultima versione. Le novità sono in [NOVITA.md](NOVITA.md). Le versioni nuove si installano sopra la precedente e tengono le scorciatoie.
+
+**Internet serve per due cose:** parlare con il Debug wireless di questo stesso telefono durante la configurazione, e leggere da questa pagina GitHub se c'è una versione nuova. L'app non manda dati tuoi, ma come per ogni sito GitHub vede l'indirizzo IP di chi scarica. Prima di installare controlla impronta e firma del file.
+
+## L'isola
+
+Sceglila per una pressione, per esempio la lunga: dalla fotocamera esce un'isola nera con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
+
+Da Android 16 puoi scegliere al suo posto la **capsula del telefono** (Live Alerts su OxygenOS e ColorOS 16). La disegna il sistema, quindi con i suoi limiti: al massimo 3 pulsanti, va prima consentita nelle impostazioni delle notifiche e si apre toccandola. Se il telefono non la mostra, si apre l'isola dell'app.
 
 ## Cosa cambia rispetto all'originale
 
-- **Snap Island:** premendo il tasto escono da 3 a 8 bolle, ognuna con un'app o una scorciatoia a scelta.
-- **Quale tasto usare:** Plus Key (Snap Key), volume su, volume giù o un altro tasto. La stessa schermata mostra dal vivo se il telefono segnala la pressione e quanto dura.
+- **Isola** con app e scorciatoie che esce dalla fotocamera, e da Android 16 la capsula del telefono.
+- **Aggiornamenti dall'app** e copia delle impostazioni in un file.
+- **Quale tasto usare:** Plus Key (Snap Key), volume su, volume giù o un altro tasto. La stessa pagina mostra dal vivo se il telefono segnala la pressione e quanto dura.
 - **Pressione lunga** mentre tieni premuto, non al rilascio, con la durata scelta da te.
 - Se Android non dà i log, l'app lo dice e propone come rimediare, invece di sembrare in ascolto.
-- "Trova il tuo tasto" salva solo righe che possono funzionare, e funziona anche con righe senza orari.
+- "Il tuo tasto non compare?" salva solo righe che possono funzionare, anche senza orari.
 - Pressioni riconosciute correttamente anche su Android 11 e 12.
 - La torcia segue lo stato reale, i link rispettano "Sblocca prima di aprire".
-- Azioni nuove: Non disturbare e mostra il volume.
-- Interfaccia ridisegnata in vetro smerigliato, elenco delle app più veloce.
+- Meno batteria: l'app chiede al telefono solo le righe di sistema.
+- Interfaccia ridisegnata, elenco delle app più veloce.
 
 ## Origine e licenze
 

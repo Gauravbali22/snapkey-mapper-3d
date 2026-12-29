@@ -1,208 +1,165 @@
 package io.github.damienllado.snapkeymapper;
 
-import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextUtils;
-import android.text.TextWatcher;
-import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** The ready shortcuts: a grid of apps, each with its shortcuts in a drawer; a search shows the shortcuts themselves. */
-public class LibraryActivity extends Activity {
-    private static final int COLUMNS = 3;
-    private LinearLayout list;
+/** The ready shortcuts: first those of the phone, then the apps with theirs in a drawer; a search shows the shortcuts themselves. */
+public class LibraryActivity extends PageActivity {
+    private static final int MOST = 30, RECIPE = 4;
+    private String query = "";
     private Sheet sheet;
+    private final Runnable search = () -> {
+        // Other results: from the first one.
+        scroll.scrollTo(0, 0);
+        refresh();
+    };
+    private boolean leaving;
 
-    @Override protected void attachBaseContext(Context base) {
-        super.attachBaseContext(Lang.wrap(base));
+    @Override String heading() {
+        return getString(R.string.shortcuts);
+    }
+
+    private String gesture() {
+        String gesture = getIntent().getStringExtra(Chooser.PRESS);
+        return gesture == null ? Prefs.GESTURES[0] : gesture;
     }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout root = Ui.page(this);
-        int side = Ui.dp(this, 16);
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.VERTICAL);
-        head.setPadding(side, Ui.dp(this, 12), side, Ui.dp(this, 10));
-        head.addView(Ui.title(this, getString(R.string.library_title)));
-        EditText search = Ui.field(this, "", getString(R.string.library_search));
-        search.setTypeface(Typeface.DEFAULT);
-        search.setSingleLine();
-        search.setId(1);
-        Ui.add(head, search, 10);
-        root.addView(head);
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(side, Ui.dp(this, 4), side, Ui.dp(this, 32));
-        ScrollView scroll = new ScrollView(this);
-        scroll.setClipToPadding(false);
-        scroll.addView(list);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        setContentView(root);
-        Ui.barsAppearance(this);
-        root.setFocusableInTouchMode(true); // the search field must not open the keyboard by itself
-        root.requestFocus();
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override public void afterTextChanged(Editable s) {
-                show(s.toString().trim().toLowerCase(Locale.ROOT));
+        LinearLayout page = (LinearLayout) scroll.getParent();
+        EditText field = search(getString(R.string.library_search));
+        page.addView(field, 1);
+        page.setFocusableInTouchMode(true); // the search field must not open the keyboard by itself
+        page.requestFocus();
+        field.addTextChangedListener(new AppPickerActivity.Typed() {
+            @Override void typed(String text) {
+                if (text.equals(query)) return;
+                query = text;
+                // Not at every letter: the page is built again.
+                Fast.MAIN.removeCallbacks(search);
+                Fast.MAIN.postDelayed(search, 120);
             }
         });
-        show("");
     }
 
     @Override protected void onDestroy() {
+        Fast.MAIN.removeCallbacks(search);
         if (sheet != null) sheet.close();
         super.onDestroy();
     }
 
-    /** What this phone can do comes first: its own actions, then the apps it has, then the others. */
-    private List<Recipes.App> apps() {
-        List<Recipes.App> own = new ArrayList<>(), rest = new ArrayList<>();
+    @Override void fill() {
+        List<Recipes.App> own = new ArrayList<>(), here = new ArrayList<>(), missing = new ArrayList<>();
         for (Recipes.App app : Recipes.load(this)) {
             if (app.id.equals("actions")) own.add(0, app);
-            else (app.system ? own : rest).add(app);
+            else (app.system ? own : app.installed(this) ? here : missing).add(app);
         }
-        own.addAll(rest);
-        return own;
-    }
-
-    private void show(String query) {
-        list.removeAllViews();
-        if (query.isEmpty()) {
-            LinearLayout line = null;
-            List<Recipes.App> all = apps();
-            for (int i = 0; i < all.size(); i++) {
-                if (i % COLUMNS == 0) {
-                    line = new LinearLayout(this);
-                    line.setClipChildren(false);
-                    Ui.add(list, line, i == 0 ? 0 : 10);
-                }
-                line.addView(tile(all.get(i)), column(i % COLUMNS));
-            }
-            for (int i = all.size(); i % COLUMNS != 0; i++) line.addView(new View(this), column(i % COLUMNS));
+        if (!query.isEmpty()) {
+            found(own, here, missing);
             return;
         }
-        boolean any = false;
-        for (Recipes.App app : apps()) {
+        // What this phone does by itself needs no further page.
+        Kit.Group actions = Kit.group(list, 12);
+        for (Recipes.Recipe recipe : own.get(0).recipes) if (allowed(recipe)) add(actions, recipe, false);
+        own.remove(0);
+        own.addAll(here);
+        Kit.Group apps = Kit.group(list, 16);
+        for (Recipes.App app : own) app(apps, app);
+        if (missing.isEmpty()) return;
+        Kit.header(list, getString(R.string.library_not_installed));
+        Kit.Group rest = Kit.group(list);
+        for (Recipes.App app : missing) app(rest, app);
+    }
+
+    /** By name first, then by description. */
+    private void found(List<Recipes.App> own, List<Recipes.App> here, List<Recipes.App> missing) {
+        List<Recipes.Recipe> named = new ArrayList<>(), told = new ArrayList<>();
+        own.addAll(here);
+        own.addAll(missing);
+        for (Recipes.App app : own) {
             boolean whole = app.name.toLowerCase(Locale.ROOT).contains(query);
             for (Recipes.Recipe recipe : app.recipes) {
                 if (!allowed(recipe)) continue;
-                if (!whole && !recipe.title.toLowerCase(Locale.ROOT).contains(query) && !recipe.desc.toLowerCase(Locale.ROOT).contains(query)) continue;
-                LinearLayout card = Ui.card(this);
-                card.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-                card.addView(recipe(recipe, true));
-                Ui.add(list, card, any ? 10 : 0);
-                any = true;
+                if (whole || recipe.title.toLowerCase(Locale.ROOT).contains(query)) named.add(recipe);
+                else if (recipe.desc.toLowerCase(Locale.ROOT).contains(query)) told.add(recipe);
             }
         }
-        if (!any) Ui.add(list, Ui.body(this, getString(R.string.library_empty)), 24);
+        named.addAll(told);
+        if (named.isEmpty()) {
+            Kit.note(list, getString(R.string.library_empty));
+            return;
+        }
+        Kit.Group group = Kit.group(list, 12);
+        for (Recipes.Recipe recipe : named.subList(0, Math.min(MOST, named.size()))) add(group, recipe, true);
     }
 
-    private LinearLayout.LayoutParams column(int index) {
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, Ui.dp(this, 122), 1);
-        if (index > 0) size.leftMargin = Ui.dp(this, 10);
-        return size;
-    }
-
-    private View tile(Recipes.App app) {
-        boolean missing = !app.installed(this);
-        Glass.Tile tile = new Glass.Tile(this, Ui.pane, 22);
-        tile.setGravity(Gravity.CENTER);
-        tile.setPadding(Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 8));
-        ImageView logo = Ui.logo(this, app, 48);
-        tile.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
-        TextView name = Ui.text(this, app.name, 13, missing ? Ui.muted : Ui.ink);
-        name.setTypeface(Ui.display);
-        name.setGravity(Gravity.CENTER);
-        name.setMaxLines(2);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        Ui.add(tile, name, 6);
-        if (missing) logo.setAlpha(0.45f);
-        tile.setContentDescription(app.name + ", " + count(app, missing));
-        tile.setOnClickListener(v -> open(app));
-        return tile;
-    }
-
-    private String count(Recipes.App app, boolean missing) {
-        return getString(R.string.library_count, (int) app.recipes.stream().filter(this::allowed).count()) + (missing ? ". " + getString(R.string.library_not_installed) : "");
+    private void app(Kit.Group group, Recipes.App app) {
+        ImageView logo = Ui.logo(this, app, 36);
+        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        long count = app.recipes.stream().filter(this::allowed).count();
+        if (count == 0) return;
+        Kit.Row row = group.row(app.name).lead(logo, 36, 36).value(String.valueOf(count));
+        row.setTag("app-" + app.id);
+        row.more().tap(v -> open(app));
     }
 
     private void open(Recipes.App app) {
         if (sheet != null) sheet.close();
         sheet = new Sheet(this, drawer -> {
-            LinearLayout head = new LinearLayout(this);
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            head.addView(Ui.logo(this, app, 52), new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
-            LinearLayout names = new LinearLayout(this);
-            names.setOrientation(LinearLayout.VERTICAL);
-            TextView title = Ui.text(this, app.name, 23, Ui.ink);
-            title.setTypeface(Ui.display);
-            names.addView(title);
-            names.addView(Ui.text(this, count(app, !app.installed(this)), 14, Ui.muted));
-            LinearLayout.LayoutParams rest = new LinearLayout.LayoutParams(0, -2, 1);
-            rest.leftMargin = Ui.dp(this, 14);
-            head.addView(names, rest);
-            drawer.addView(head);
-            for (Recipes.Recipe one : app.recipes) if (allowed(one)) Ui.add(drawer, recipe(one, false), 0);
+            Sheet.head(drawer, app.name);
+            for (Recipes.Recipe one : app.recipes) if (allowed(one)) dress(Sheet.row(drawer, one.title), one, false);
         });
         sheet.show();
     }
 
-    /** In a bubble there is no place for more bubbles, nor for a condition on what follows. */
+    /** The island is chosen elsewhere; on it there is no place for a condition on what follows. */
     private boolean allowed(Recipes.Recipe recipe) {
-        return !Island.isSlot(Prefs.gesture(this)) || !Island.LINK.equals(recipe.link) && !Actions.UNLOCKED_ONLY.equals(recipe.link);
+        if (Island.LINK.equals(recipe.link) || recipe.id.equals("actions-silent-access")) return false;
+        return !Actions.UNLOCKED_ONLY.equals(recipe.link) || !Island.isSlot(gesture());
     }
 
-    private View recipe(Recipes.Recipe recipe, boolean logo) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
-        Ui.ripple(row, Ui.shape(this, 0, 14, 0));
-        LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(0, -2, 1);
+    private void add(Kit.Group group, Recipes.Recipe recipe, boolean logo) {
+        dress(group.row(recipe.title), recipe, logo);
+    }
+
+    private void dress(Kit.Row row, Recipes.Recipe recipe, boolean logo) {
         int own = Ui.actionIcon(recipe.link);
         if (logo || own != 0) {
-            row.addView(own != 0 ? Ui.badge(this, own, 40) : Ui.logo(this, recipe.app, 40), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
-            wide.leftMargin = Ui.dp(this, 12);
+            ImageView icon = own != 0 ? Ui.badge(this, own, 36) : Ui.logo(this, recipe.app, 36);
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.lead(icon, 36, 36);
         }
-        LinearLayout text = new LinearLayout(this);
-        text.setOrientation(LinearLayout.VERTICAL);
-        TextView title = Ui.text(this, recipe.title, 16, Ui.ink);
-        title.setTypeface(Ui.display);
-        text.addView(title);
-        text.addView(Ui.body(this, recipe.desc));
-        row.addView(text, wide);
-        ImageView next = new ImageView(this);
-        next.setImageResource(R.drawable.i_next);
-        next.setColorFilter(Ui.muted);
-        LinearLayout.LayoutParams end = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
-        end.leftMargin = Ui.dp(this, 8);
-        row.addView(next, end);
-        row.setOnClickListener(v -> startActivityForResult(new Intent(this, RecipeActivity.class).putExtra("recipe", recipe.id), 4));
-        return row;
+        row.detail(recipe.desc).lines(8);
+        row.setTag("recipe-" + recipe.id);
+        if (!recipe.vars.isEmpty()) row.more();
+        row.tap(v -> {
+            // With nothing to fill in it is chosen at once.
+            if (recipe.vars.isEmpty()) use(recipe.link);
+            else startActivityForResult(new Intent(this, RecipeActivity.class).putExtra("recipe", recipe.id)
+                    .putExtra(Chooser.PRESS, gesture()).putExtra(Chooser.PLACE, getIntent().getIntExtra(Chooser.PLACE, 1)), RECIPE);
+        });
+    }
+
+    private void use(String link) {
+        if (leaving) return;
+        Chooser.askForSilence(this, link, () -> {
+            if (leaving) return;
+            leaving = true;
+            Home.assign(this, gesture(), getIntent().getIntExtra(Chooser.PLACE, 1), new Prefs.Step(false, link));
+            setResult(RESULT_OK);
+            finish();
+        });
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
-        if (code == 4 && result == RESULT_OK) {
+        if (code == RECIPE && result == RESULT_OK) {
             setResult(RESULT_OK);
             finish();
         }

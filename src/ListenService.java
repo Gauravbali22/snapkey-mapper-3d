@@ -4,7 +4,12 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.os.Process;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class ListenService extends Service {
     static final int WAITING = 0, HEARD = 1, NO_ACCESS = 2;
@@ -14,6 +19,7 @@ public class ListenService extends Service {
 
     static volatile boolean running;
     static volatile int access;
+    private static volatile long deniedAt;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private java.lang.Process log;
@@ -52,10 +58,22 @@ public class ListenService extends Service {
         }
     };
 
+    private final Runnable tellDenied = new Runnable() {
+        @Override public void run() {
+            if (stopRequested || access != NO_ACCESS) return;
+            // Android's question may still be open over the page: a warning there would be false, and a tap on it a "no".
+            if (PageActivity.onScreen()) handler.postDelayed(this, ACCESS_MS);
+            else warn(ListenService.this, R.string.log_denied_title, R.string.log_denied);
+        }
+    };
+
     private final Runnable accessCheck = new Runnable() {
         @Override public void run() {
             if (access != WAITING || stopRequested) return;
             access = NO_ACCESS;
+            deniedAt = SystemClock.uptimeMillis();
+            // The quiet notification is not enough for who is not looking at the app.
+            tellDenied.run();
             show(getString(R.string.log_denied_title), getString(R.string.log_denied));
         }
     };
@@ -68,7 +86,31 @@ public class ListenService extends Service {
         return null;
     }
 
+    /** Running and really given the log. */
+    static boolean works() {
+        return running && access != NO_ACCESS;
+    }
+
+    /** The person may just have said no: not to be asked again at once. */
+    static boolean canAskAgain() {
+        return SystemClock.uptimeMillis() - deniedAt > 60_000;
+    }
+
+    /** Deaf when its page comes back: asks again, unless the answer just given was a yes and the first lines are on their way. */
+    static void askAgain(Activity activity, Runnable then) {
+        if (!running || works() || !canAskAgain()) return;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (PageActivity.onScreen() && !activity.isDestroyed() && running && !works() && canAskAgain()) restart(activity, then);
+        }, 1500);
+    }
+
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) {
+            // Android brings the service back after killing the app, but gives the log only to a page in front.
+            // Not when the app, just opened, has asked for a real start right behind this one: that one must live.
+            if (stopSelfResult(startId) && Prefs.active(this)) warnStopped(this);
+            return START_NOT_STICKY;
+        }
         startForeground(1, notification(this, getString(R.string.notif_listening_title),
                 getString(R.string.notif_listening_text), 0), 1073741824);
         Timed.check(this, false);
@@ -78,7 +120,7 @@ public class ListenService extends Service {
             startedAt = SystemClock.uptimeMillis();
             Keys.forgetSwap(this);
             try {
-                log = Prefs.readLog(new Prefs.Line() {
+                log = readLog(new Prefs.Line() {
                     @Override public void received(String line) {
                         line(line);
                     }
@@ -97,7 +139,36 @@ public class ListenService extends Service {
             }
         }
         running = true;
-        return START_NOT_STICKY;
+        // A warning of a moment ago is no longer true.
+        getSystemService(NotificationManager.class).cancel(2);
+        handler.removeCallbacks(updates);
+        handler.postDelayed(updates, 60_000);
+        return START_STICKY;
+    }
+
+    private final Runnable updates = new Runnable() {
+        @Override public void run() {
+            Updates.lookAround(ListenService.this);
+            handler.postDelayed(this, 6 * 3600_000L);
+        }
+    };
+
+    /** Only what the system writes: no key press can come from elsewhere. Android 11 does not know the filter. */
+    private static java.lang.Process readLog(Prefs.Line line, Runnable end) throws IOException {
+        List<String> command = new ArrayList<>(Arrays.asList("logcat", "-v", "brief", "-v", "uid", "-T", "1", "-b", "main,system,events"));
+        if (Build.VERSION.SDK_INT >= 31) command.add("--uid=1000");
+        java.lang.Process log = new ProcessBuilder(command).redirectErrorStream(true).start();
+        Thread reader = new Thread(() -> {
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(log.getInputStream()))) {
+                for (String text; (text = in.readLine()) != null; ) line.received(text);
+            } catch (IOException ignored) {
+                // Closed: the end is the same.
+            }
+            end.run();
+        }, "log-reader");
+        reader.setDaemon(true);
+        reader.start();
+        return log;
     }
 
     /** Called on the log thread for every line: only filters, the work happens on the main thread. */
@@ -172,6 +243,7 @@ public class ListenService extends Service {
         access = HEARD;
         handler.removeCallbacks(accessCheck);
         if (warned) {
+            getSystemService(NotificationManager.class).cancel(2);
             show(getString(R.string.notif_listening_title), getString(R.string.notif_listening_text));
         }
     }
@@ -265,6 +337,8 @@ public class ListenService extends Service {
         boolean more = false;
         for (int i = count + 1; i <= 3; i++) more |= Prefs.hasTarget(this, SERIES[i]);
         if (more) {
+            // A key that only tells its release has not kept the phone awake yet.
+            stayAwake();
             handler.postDelayed(pending, 700);
         } else {
             pending.run();
@@ -328,9 +402,12 @@ public class ListenService extends Service {
     }
 
     static void warnStopped(Context context) {
+        warn(context, R.string.notif_stopped_title, R.string.notif_stopped_text);
+    }
+
+    private static void warn(Context context, int title, int text) {
         Context c = Lang.wrap(context);
-        c.getSystemService(NotificationManager.class).notify(2, notification(c,
-                c.getString(R.string.notif_stopped_title), c.getString(R.string.notif_stopped_text), 16));
+        c.getSystemService(NotificationManager.class).notify(2, notification(c, c.getString(title), c.getString(text), 16));
     }
 
     /** kind 0: the ongoing, silent one. Anything else: a visible warning that the key does nothing. */

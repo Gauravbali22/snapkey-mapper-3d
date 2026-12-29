@@ -137,8 +137,7 @@ final class Glass {
         private final float radius;
         private BitmapShader frost;
         private Bitmap of;
-        private LinearGradient rim, sheen;
-        private float rimW, rimH;
+        private final int rim;
         int tint;
         float light;
         /** Where it is drawn inside its view. */
@@ -148,6 +147,7 @@ final class Glass {
             dp = context.getResources().getDisplayMetrics().density;
             this.radius = radius * dp;
             this.tint = tint;
+            rim = tint == Ui.pane ? Ui.night ? 0x24FFFFFF : 0xF2FFFFFF : 0;
         }
 
         void draw(Canvas canvas, View view, float w, float h) {
@@ -167,29 +167,16 @@ final class Glass {
                 canvas.drawRoundRect(r, round, round, paint);
                 paint.setShader(null);
             }
-            paint.setColor(light == 0 ? tint : mix(tint, 0xFFFFFFFF, light * 0.35f));
+            paint.setColor(light == 0 ? tint : mix(tint, tint >>> 24 == 0xFF ? 0xFFFFFFFF : Ui.ink, light * (tint >>> 24 == 0xFF ? 0.16f : 0.10f)));
             canvas.drawRoundRect(r, round, round, paint);
-            if (rim == null || rimW != w || rimH != h) {
-                rimW = w;
-                rimH = h;
-                boolean night = Ui.night;
-                rim = new LinearGradient(0, 0, w * 0.7f, h, new int[]{night ? 0x66FFFFFF : 0xF2FFFFFF, night ? 0x1FFFFFFF : 0x66FFFFFF,
-                        night ? 0x14FFFFFF : 0x59FFFFFF, night ? 0x33FFFFFF : 0xB3FFFFFF}, new float[]{0, 0.38f, 0.66f, 1}, Shader.TileMode.CLAMP);
-                sheen = new LinearGradient(0, 0, 0, Math.min(h, 120 * dp), night ? 0x14FFFFFF : 0x33FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
-            }
-            paint.setColor(Color.BLACK);
-            if (tint >>> 24 < 0xE0) {
-                // A full colour is not glass: it stays flat.
-                paint.setShader(sheen);
-                canvas.drawRoundRect(r, round, round, paint);
-            }
+            // A full colour is not glass: it stays flat.
+            if (rim == 0) return;
             paint.setStyle(Paint.Style.STROKE);
             float line = dp;
             paint.setStrokeWidth(line);
-            paint.setShader(rim);
+            paint.setColor(rim);
             r.inset(line / 2, line / 2);
             canvas.drawRoundRect(r, round - line / 2, round - line / 2, paint);
-            paint.setShader(null);
         }
 
         /** The place of the view on its page. Moves and turns of an animation are left out: they come after. */
@@ -225,8 +212,12 @@ final class Glass {
         }
 
         void follow() {
-            if (down == view.isPressed()) return;
-            down = view.isPressed();
+            follow(view.isPressed());
+        }
+
+        void follow(boolean pressed) {
+            if (down == pressed) return;
+            down = pressed;
             go(press, down ? 1 : 0, down ? 90 : 320);
         }
 
@@ -250,7 +241,7 @@ final class Glass {
 
         private void set(float value) {
             press = value;
-            float scale = 1 - 0.035f * value;
+            float scale = 1 - 0.03f * value;
             view.setScaleX(scale);
             view.setScaleY(scale);
             changed.run();
@@ -265,7 +256,7 @@ final class Glass {
             super(context);
             setOrientation(VERTICAL);
             setWillNotDraw(false);
-            pane = new Pane(context, 26, Ui.pane);
+            pane = new Pane(context, 24, Ui.pane);
         }
 
         @Override protected void onDraw(Canvas canvas) {
@@ -381,14 +372,14 @@ final class Glass {
         }
 
         static float width(String gesture) {
-            return gesture.equals("single") ? 10 : gesture.equals("double") ? 23 : gesture.equals("triple") ? 36 : 30;
+            return gesture.equals("single") ? 8 : gesture.equals("double") ? 19 : gesture.equals("triple") ? 30 : 24;
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            float y = getHeight() / 2f, r = 5 * dp;
+            float y = getHeight() / 2f, r = 4 * dp;
             paint.setColor(color);
-            if (presses == 0) canvas.drawRoundRect(0, y - r, 30 * dp, y + r, r, r, paint);
-            for (int i = 0; i < presses; i++) canvas.drawCircle(r + i * 13 * dp, y, r, paint);
+            if (presses == 0) canvas.drawRoundRect(0, y - r, 24 * dp, y + r, r, r, paint);
+            for (int i = 0; i < presses; i++) canvas.drawCircle(r + i * 11 * dp, y, r, paint);
         }
     }
 
@@ -397,34 +388,39 @@ final class Glass {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
         private final float dp;
-        private final boolean ball;
-        private boolean on;
+        private final boolean ball, slider;
+        private final int on, off, inkOn;
+        private boolean lit;
 
-        Knob(Context context, boolean ball) {
+        Knob(Context context, boolean ball, boolean slider) {
             dp = context.getResources().getDisplayMetrics().density;
             this.ball = ball;
+            this.slider = slider;
+            on = Ui.accent;
+            inkOn = Ui.accentInk;
+            off = Ui.night ? 0xFF76828D : 0xFF7C8893;
         }
 
         static void dress(Switch s) {
             s.setThumbTintList(null);
             s.setTrackTintList(null);
-            s.setThumbDrawable(new Knob(s.getContext(), true));
-            s.setTrackDrawable(new Knob(s.getContext(), false));
-            s.setSwitchMinWidth(Ui.dp(s.getContext(), 54));
+            s.setThumbDrawable(new Knob(s.getContext(), true, false));
+            s.setTrackDrawable(new Knob(s.getContext(), false, false));
+            s.setSwitchMinWidth(Ui.dp(s.getContext(), 52));
             s.setMinimumHeight(Ui.dp(s.getContext(), 48));
             s.setBackground(null);
         }
 
         static void dress(SeekBar s) {
-            s.setThumb(new Knob(s.getContext(), true));
-            s.setThumbOffset(Ui.dp(s.getContext(), 16));
+            s.setThumb(new Knob(s.getContext(), true, true));
+            s.setThumbOffset(Ui.dp(s.getContext(), 14));
             s.setSplitTrack(false);
             s.setProgressDrawable(new Groove(s.getContext()));
             s.setBackground(null);
         }
 
         @Override public int getIntrinsicWidth() {
-            return (int) ((ball ? 32 : 54) * dp);
+            return (int) ((!ball ? 52 : slider ? 28 : 32) * dp);
         }
 
         @Override public int getIntrinsicHeight() {
@@ -438,8 +434,8 @@ final class Glass {
         @Override protected boolean onStateChange(int[] state) {
             boolean now = false;
             for (int s : state) now |= s == android.R.attr.state_checked;
-            if (now == on) return false;
-            on = now;
+            if (now == lit) return false;
+            lit = now;
             invalidateSelf();
             return true;
         }
@@ -448,18 +444,21 @@ final class Glass {
             Rect b = getBounds();
             float cx = b.exactCenterX(), cy = b.exactCenterY();
             paint.setStyle(Paint.Style.FILL);
-            if (ball) {
-                float radius = 13.5f * dp;
-                for (int i = 3; i > 0; i--) {
-                    paint.setColor(0x12000000);
-                    canvas.drawCircle(cx, cy + 1.2f * dp, radius + i * 0.8f * dp, paint);
-                }
-                paint.setColor(Color.WHITE);
-                canvas.drawCircle(cx, cy, radius, paint);
+            if (slider) {
+                paint.setColor(on);
+                canvas.drawCircle(cx, cy, 11 * dp, paint);
+            } else if (ball) {
+                paint.setColor(lit ? inkOn : off);
+                canvas.drawCircle(cx, cy, (lit ? 12 : 8) * dp, paint);
             } else {
-                r.set(b.left, cy - 15.5f * dp, b.right, cy + 15.5f * dp);
-                paint.setColor(on ? GREEN : Ui.night ? 0x59FFFFFF : 0x40566070);
-                canvas.drawRoundRect(r, 15.5f * dp, 15.5f * dp, paint);
+                r.set(b.left, cy - 16 * dp, b.right, cy + 16 * dp);
+                if (!lit) {
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(2 * dp);
+                    r.inset(dp, dp);
+                }
+                paint.setColor(lit ? on : off);
+                canvas.drawRoundRect(r, 16 * dp, 16 * dp, paint);
             }
         }
 
@@ -477,6 +476,7 @@ final class Glass {
     private static final class Groove extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float dp;
+        private final int track = Ui.night ? 0x3DFFFFFF : 0x290E1A24, fill = Ui.accent;
 
         Groove(Context context) {
             dp = context.getResources().getDisplayMetrics().density;
@@ -490,9 +490,9 @@ final class Glass {
         @Override public void draw(Canvas canvas) {
             Rect b = getBounds();
             float half = 3 * dp, y = b.exactCenterY(), end = b.left + b.width() * getLevel() / 10000f;
-            paint.setColor(Ui.night ? 0x59FFFFFF : 0x40566070);
+            paint.setColor(track);
             canvas.drawRoundRect(b.left, y - half, b.right, y + half, half, half, paint);
-            paint.setColor(GREEN);
+            paint.setColor(fill);
             canvas.drawRoundRect(b.left, y - half, end, y + half, half, half, paint);
         }
 

@@ -1,0 +1,452 @@
+{
+ "strings": {
+  "settings_title": {
+   "it": "Impostazioni",
+   "en": "Settings"
+  },
+  "state_on": {
+   "it": "In ascolto",
+   "en": "Listening"
+  },
+  "island_title": {
+   "it": "Isola",
+   "en": "Island"
+  },
+  "island_empty": {
+   "it": "Aggiungi app e scorciatoie",
+   "en": "Add apps and shortcuts"
+  },
+  "press_failed": {
+   "it": "L'ultima volta non ha funzionato: %1$s",
+   "en": "It did not work last time: %1$s"
+  },
+  "choose": {
+   "it": "Scegli un'azione",
+   "en": "Choose an action"
+  },
+  "way_app": {
+   "it": "App",
+   "en": "App"
+  },
+  "shortcuts": {
+   "it": "Scorciatoie",
+   "en": "Shortcuts"
+  },
+  "way_link": {
+   "it": "Link",
+   "en": "Link"
+  },
+  "dnd_ask": {
+   "it": "Per silenzioso e Non disturbare Android chiede un permesso, una volta sola. Tocca OK e attiva SnapKey Mapper.",
+   "en": "For silent and Do Not Disturb, Android asks for a permission, only once. Tap OK and turn on SnapKey Mapper."
+  },
+  "island_style": {
+   "it": "Stile",
+   "en": "Style"
+  },
+  "island_own": {
+   "it": "Isola dell'app",
+   "en": "App island"
+  },
+  "island_own_help": {
+   "it": "Esce dalla fotocamera, fino a 8",
+   "en": "Comes out of the camera, up to 8"
+  },
+  "island_system": {
+   "it": "Capsula di ColorOS",
+   "en": "ColorOS capsule"
+  },
+  "island_system_help": {
+   "it": "Quella del telefono, fino a 3",
+   "en": "The phone's own, up to 3"
+  },
+  "island_items": {
+   "it": "App e scorciatoie",
+   "en": "Apps and shortcuts"
+  },
+  "island_add": {
+   "it": "Aggiungi",
+   "en": "Add"
+  },
+  "island_first3": {
+   "it": "La capsula mostra le prime 3.",
+   "en": "The capsule shows the first 3."
+  },
+  "island_unset": {
+   "it": "Nessuna pressione la apre: scegline una",
+   "en": "No press opens it yet: choose one"
+  },
+  "island_allow": {
+   "it": "Per la capsula serve un'autorizzazione del telefono per SnapKey Mapper.",
+   "en": "The capsule needs a permission from the phone for SnapKey Mapper."
+  },
+  "back": {
+   "it": "Indietro",
+   "en": "Back"
+  },
+  "sec_key": {
+   "it": "Tasto",
+   "en": "Key"
+  },
+  "sec_look": {
+   "it": "Aspetto",
+   "en": "Appearance"
+  },
+  "sec_data": {
+   "it": "Aggiornamenti e copie",
+   "en": "Updates and backup"
+  },
+  "sec_help": {
+   "it": "Aiuto",
+   "en": "Help"
+  },
+  "theme_title": {
+   "it": "Tema",
+   "en": "Theme"
+  },
+  "upd_title": {
+   "it": "Aggiornamenti",
+   "en": "Updates"
+  },
+  "upd_check": {
+   "it": "Versione %1$s: tocca per controllare",
+   "en": "Version %1$s: tap to check"
+  },
+  "upd_checking": {
+   "it": "Controllo…",
+   "en": "Checking…"
+  },
+  "upd_ok": {
+   "it": "Versione %1$s, è l'ultima",
+   "en": "Version %1$s, the latest"
+  },
+  "upd_loading": {
+   "it": "Scarico la versione %1$s: %2$d%%",
+   "en": "Downloading version %1$s: %2$d%%"
+  },
+  "upd_ready": {
+   "it": "Versione %1$s pronta: tocca per installarla",
+   "en": "Version %1$s is ready: tap to install it"
+  },
+  "upd_failed": {
+   "it": "Controllo non riuscito: tocca per riprovare",
+   "en": "Could not check: tap to try again"
+  },
+  "upd_auto": {
+   "it": "Aggiornamento automatico",
+   "en": "Automatic updates"
+  },
+  "upd_auto_help": {
+   "it": "Cerca e scarica da sola le versioni nuove. Per installarle basta un tocco.",
+   "en": "Finds and downloads new versions by itself. One tap installs them."
+  },
+  "upd_allow": {
+   "it": "Android chiede una volta il permesso di installare: attiva SnapKey Mapper, poi torna qui.",
+   "en": "Android asks once for permission to install: turn on SnapKey Mapper, then come back here."
+  },
+  "backup_save": {
+   "it": "Salva una copia",
+   "en": "Save a backup"
+  },
+  "backup_save_help": {
+   "it": "Pressioni, isola e impostazioni in un file",
+   "en": "Presses, island and settings in one file"
+  },
+  "backup_load": {
+   "it": "Ripristina una copia",
+   "en": "Restore a backup"
+  },
+  "backup_confirm": {
+   "it": "Sostituire pressioni, isola e impostazioni con questa copia?",
+   "en": "Replace presses, island and settings with this backup?"
+  },
+  "backup_use": {
+   "it": "Ripristina",
+   "en": "Restore"
+  },
+  "backup_saved": {
+   "it": "Copia salvata",
+   "en": "Backup saved"
+  },
+  "backup_loaded": {
+   "it": "Copia ripristinata",
+   "en": "Backup restored"
+  },
+  "backup_bad": {
+   "it": "Questo file non è una copia di SnapKey Mapper.",
+   "en": "This file is not a SnapKey Mapper backup."
+  },
+  "backup_newer": {
+   "it": "Questa copia viene da una versione più recente: aggiorna l'app e riprova.",
+   "en": "This backup comes from a newer version: update the app and try again."
+  },
+  "check_ok": {
+   "it": "Tutto a posto",
+   "en": "All good"
+  },
+  "check_bad": {
+   "it": "C'è qualcosa da sistemare",
+   "en": "Something needs fixing"
+  },
+  "check_log": {
+   "it": "Lettura dei log",
+   "en": "Reading the log"
+  },
+  "check_notif": {
+   "it": "Notifiche",
+   "en": "Notifications"
+  },
+  "check_native": {
+   "it": "Azione del telefono sul tasto",
+   "en": "The phone's own action on the key"
+  },
+  "check_done": {
+   "it": "Fatto",
+   "en": "Done"
+  },
+  "check_missing": {
+   "it": "Da sistemare: tocca qui",
+   "en": "Needs fixing: tap here"
+  },
+  "diag_help": {
+   "it": "Dati tecnici da incollare a chi ti aiuta. Non dicono quali app e link hai scelto.",
+   "en": "Technical data to paste to whoever helps you. It does not say which apps and links you chose."
+  },
+  "about_title": {
+   "it": "Informazioni",
+   "en": "About"
+  },
+  "about_text": {
+   "it": "Versione modificata di SnapKey Mapper, l'app creata da Damien-llado. Licenza MIT.",
+   "en": "Modified version of SnapKey Mapper, the app created by Damien-llado. MIT licence."
+  },
+  "about_licenses": {
+   "it": "Licenze",
+   "en": "Licences"
+  },
+  "state_off": {
+   "it": "Fermo",
+   "en": "Off"
+  },
+  "state_deaf": {
+   "it": "Non sente il tasto",
+   "en": "Can’t detect the key"
+  },
+  "presses": {
+   "it": "Pressioni",
+   "en": "Presses"
+  },
+  "press_empty": {
+   "it": "Scegli cosa fa",
+   "en": "Choose what it does"
+  },
+  "items_count": {
+   "it": "Elementi: %1$d",
+   "en": "Items: %1$d"
+  },
+  "items_of": {
+   "it": "%1$d di %2$d",
+   "en": "%1$d of %2$d"
+  },
+  "move_up": {
+   "it": "Sposta su",
+   "en": "Move up"
+  },
+  "move_down": {
+   "it": "Sposta giù",
+   "en": "Move down"
+  },
+  "upd_done": {
+   "it": "Aggiornata alla versione %1$s",
+   "en": "Updated to version %1$s"
+  },
+  "upd_installing": {
+   "it": "Installo la versione %1$s…",
+   "en": "Installing version %1$s…"
+  },
+  "upd_space": {
+   "it": "Non c'è abbastanza spazio sul telefono: liberane un po' e riprova",
+   "en": "Not enough space on the phone: free some up and try again"
+  },
+  "upd_not_installed": {
+   "it": "Installazione non riuscita: tocca per riprovare",
+   "en": "Installation failed: tap to try again"
+  },
+  "upd_channel": {
+   "it": "Versioni nuove",
+   "en": "New versions"
+  },
+  "options": {
+   "it": "Opzioni",
+   "en": "Options"
+  },
+  "log_denied": {
+   "it": "Aspetta un minuto, tocca «%s», poi scegli Consenti.",
+   "en": "Wait a minute, tap “%s”, then choose Allow."
+  },
+  "step_add": {
+   "it": "Aggiungi un'altra azione",
+   "en": "Add another action"
+  },
+  "target_test": {
+   "it": "Prova",
+   "en": "Try it"
+  },
+  "native_long_used": {
+   "it": "Il telefono fa già qualcosa con la pressione lunga della Snap Key: partirebbero tutte e due. Nelle sue impostazioni metti quell'azione su Nessuno.",
+   "en": "The phone already does something on a long press of the Snap Key: both would run. In its settings, set that action to None."
+  },
+  "target_link_help": {
+   "it": "Un indirizzo web, oppure un link che apre un punto preciso di un'app.",
+   "en": "A web address, or a link that opens a precise place in an app."
+  },
+  "err_invalid_intent": {
+   "it": "Questo link non è valido",
+   "en": "This link is not valid"
+  },
+  "island_help": {
+   "it": "Le tue app e scorciatoie in alto sullo schermo: tocca quella che ti serve.",
+   "en": "Your apps and shortcuts at the top of the screen: tap the one you need."
+  },
+  "buzz_title": {
+   "it": "Vibra alla pressione",
+   "en": "Vibrate on press"
+  },
+  "unlock_help": {
+   "it": "A telefono bloccato chiede prima di sbloccare. Torcia, suoni e musica partono comunque.",
+   "en": "With the phone locked, asks to unlock first. Flashlight, sounds and music run anyway."
+  },
+  "theme_auto": {
+   "it": "Automatico",
+   "en": "Automatic"
+  },
+  "theme_day": {
+   "it": "Chiaro",
+   "en": "Light"
+  },
+  "theme_night": {
+   "it": "Scuro",
+   "en": "Dark"
+  },
+  "report_entry": {
+   "it": "Qualcosa non funziona?",
+   "en": "Something not working?"
+  },
+  "diag_copied": {
+   "it": "Copiata: incollala a chi ti aiuta",
+   "en": "Copied: paste it to whoever helps you"
+  },
+  "menu_help": {
+   "it": "Guida e sito dell'autore",
+   "en": "Guide and author's website"
+  },
+  "menu_support": {
+   "it": "Sostieni l'autore",
+   "en": "Support the author"
+  },
+  "finder_title": {
+   "it": "Il tuo tasto non compare?",
+   "en": "Your key isn't listed?"
+  },
+  "finder_intro": {
+   "it": "Registra quello che il telefono scrive quando premi il tasto, poi tocca la riga giusta: l'app impara a riconoscerlo.",
+   "en": "Record what the phone writes when you press the key, then tap the right line: the app learns to recognise it."
+  },
+  "capture_start": {
+   "it": "Avvia la registrazione",
+   "en": "Start recording"
+  },
+  "capture_stop": {
+   "it": "Interrompi la registrazione",
+   "en": "Stop recording"
+  },
+  "finder_replace_title": {
+   "it": "Usare questo tasto?",
+   "en": "Use this key?"
+  },
+  "finder_replace_text": {
+   "it": "Adesso: %1$s\nNuovo: %2$s\n\nSe il tasto funziona già, tieni quello di adesso.",
+   "en": "Now: %1$s\nNew: %2$s\n\nIf the key already works, keep the one you have."
+  },
+  "toast_pattern_saved": {
+   "it": "Tasto salvato",
+   "en": "Key saved"
+  },
+  "setup_native_title": {
+   "it": "Disattiva l'azione del telefono sulla Snap Key",
+   "en": "Turn off the phone's own Snap Key action"
+  },
+  "wiz_overlay_text": {
+   "it": "Permette al tasto di aprire quello che hai scelto anche a schermo spento o sopra un'altra app. Tocca il pulsante, poi SnapKey Mapper nell'elenco, e attiva l'interruttore.",
+   "en": "Lets the key open what you chose even with the screen off or over another app. Tap the button, then SnapKey Mapper in the list, and turn on the switch."
+  },
+  "wiz_done_text": {
+   "it": "Puoi disattivare Debug wireless. Adesso scegli cosa apre il tasto.",
+   "en": "You can turn Wireless debugging off. Now choose what the key opens."
+  },
+  "notif_listening_text": {
+   "it": "Premi il tasto per aprire quello che hai scelto",
+   "en": "Press the key to open what you chose"
+  },
+  "notif_count": {
+   "it": "Pressioni rilevate: %1$d",
+   "en": "Presses detected: %1$d"
+  }
+ },
+ "steps_finder": {
+  "it": [
+   "Tocca «Avvia la registrazione».",
+   "Premi il tasto 3 volte, a qualche secondo di distanza.",
+   "Tocca «Interrompi la registrazione».",
+   "Nell'elenco tocca la riga che è ricomparsa a ogni pressione."
+  ],
+  "en": [
+   "Tap “Start recording”.",
+   "Press the key 3 times, a few seconds apart.",
+   "Tap “Stop recording”.",
+   "In the list, tap the line that came back with each press."
+  ]
+ },
+ "recipes": {
+  "actions-torch": {
+   "title_it": "Torcia",
+   "title_en": "Flashlight"
+  },
+  "actions-ringer": {
+   "desc_it": "Ogni pressione passa alla modalità successiva: suoneria, vibrazione, poi silenzioso.",
+   "desc_en": "Each press moves to the next mode: ring, vibrate, then silent."
+  },
+  "actions-ring": {
+   "title_it": "Suoneria",
+   "title_en": "Ring"
+  },
+  "actions-silent": {
+   "desc_it": "Mette il telefono in silenzioso, qualunque fosse la modalità.",
+   "desc_en": "Puts the phone on silent, whatever mode it was in."
+  },
+  "actions-silent-for": {
+   "desc_it": "Silenzioso subito, poi ritorno alla modalità di prima allo scadere del tempo: una riunione, un film.",
+   "desc_en": "Silent now, then back to the mode you had once the time is up: a meeting, a film."
+  },
+  "actions-play-pause": {
+   "title_it": "Riproduci o pausa",
+   "title_en": "Play or pause"
+  },
+  "actions-dnd": {
+   "title_it": "Non disturbare",
+   "desc_it": "Ogni pressione attiva o disattiva Non disturbare; le chiamate prioritarie passano comunque. Se lo hai attivato dal telefono, si disattiva solo da lì.",
+   "title_en": "Do Not Disturb",
+   "desc_en": "Each press turns Do Not Disturb on or off; priority calls still get through. If you turned it on from the phone, it only turns off there."
+  },
+  "actions-volume": {
+   "title_it": "Volume",
+   "title_en": "Volume"
+  },
+  "actions-island": {
+   "title_it": "Isola",
+   "desc_it": "Apre le tue app e scorciatoie in alto sullo schermo.",
+   "title_en": "Island",
+   "desc_en": "Opens your apps and shortcuts at the top of the screen."
+  }
+ }
+}

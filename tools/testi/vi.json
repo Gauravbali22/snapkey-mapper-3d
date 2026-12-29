@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Cài đặt",
+  "state_on": "Đang lắng nghe",
+  "island_title": "Đảo động",
+  "island_empty": "Thêm ứng dụng và lối tắt",
+  "press_failed": "Lần trước không chạy được: %1$s",
+  "choose": "Chọn hành động",
+  "way_app": "Ứng dụng",
+  "shortcuts": "Lối tắt",
+  "way_link": "Liên kết",
+  "dnd_ask": "Để dùng chế độ im lặng và Không làm phiền, Android cần bạn cấp quyền, chỉ một lần. Chạm OK rồi bật SnapKey Mapper.",
+  "island_style": "Kiểu",
+  "island_own": "Đảo động của ứng dụng",
+  "island_own_help": "Hiện ra từ camera, tối đa 8 mục",
+  "island_system": "Viên nang ColorOS",
+  "island_system_help": "Có sẵn trên điện thoại, tối đa 3 mục",
+  "island_items": "Ứng dụng và lối tắt",
+  "island_add": "Thêm",
+  "island_first3": "Viên nang hiện 3 mục đầu tiên.",
+  "island_unset": "Chưa có kiểu nhấn nào mở nó: hãy chọn một",
+  "island_allow": "Để hiện viên nang, SnapKey Mapper cần được điện thoại cấp quyền.",
+  "back": "Quay lại",
+  "sec_key": "Phím",
+  "sec_look": "Hiển thị",
+  "sec_data": "Cập nhật và sao lưu",
+  "sec_help": "Trợ giúp",
+  "theme_title": "Giao diện",
+  "upd_title": "Cập nhật",
+  "upd_check": "Phiên bản %1$s: chạm để kiểm tra",
+  "upd_checking": "Đang kiểm tra…",
+  "upd_ok": "Phiên bản %1$s, mới nhất",
+  "upd_loading": "Đang tải phiên bản %1$s: %2$d%%",
+  "upd_ready": "Phiên bản %1$s đã sẵn sàng: chạm để cài đặt",
+  "upd_failed": "Không kiểm tra được: chạm để thử lại",
+  "upd_auto": "Tự động cập nhật",
+  "upd_auto_help": "Tự tìm và tải phiên bản mới. Chỉ cần chạm một lần để cài đặt.",
+  "upd_allow": "Android chỉ hỏi quyền cài đặt một lần: hãy bật SnapKey Mapper, rồi quay lại đây.",
+  "backup_save": "Tạo bản sao lưu",
+  "backup_save_help": "Kiểu nhấn, đảo động và cài đặt trong một tệp",
+  "backup_load": "Khôi phục bản sao lưu",
+  "backup_confirm": "Thay kiểu nhấn, đảo động và cài đặt bằng bản sao lưu này?",
+  "backup_use": "Khôi phục",
+  "backup_saved": "Đã lưu bản sao lưu",
+  "backup_loaded": "Đã khôi phục bản sao lưu",
+  "backup_bad": "Tệp này không phải là bản sao lưu của SnapKey Mapper.",
+  "backup_newer": "Bản sao lưu này đến từ phiên bản mới hơn: hãy cập nhật ứng dụng rồi thử lại.",
+  "check_ok": "Mọi thứ đều ổn",
+  "check_bad": "Có mục cần khắc phục",
+  "check_log": "Đọc nhật ký",
+  "check_notif": "Thông báo",
+  "check_native": "Chức năng gốc của phím trên điện thoại",
+  "check_done": "Xong",
+  "check_missing": "Cần khắc phục: chạm vào đây",
+  "diag_help": "Dữ liệu kỹ thuật để gửi cho người hỗ trợ bạn. Không cho biết bạn đã chọn ứng dụng và liên kết nào.",
+  "about_title": "Giới thiệu",
+  "about_text": "Phiên bản sửa đổi của SnapKey Mapper, ứng dụng do Damien-llado tạo ra. Giấy phép MIT.",
+  "about_licenses": "Giấy phép",
+  "state_off": "Đã tắt",
+  "state_deaf": "Không nhận ra phím",
+  "presses": "Kiểu nhấn",
+  "press_empty": "Chọn chức năng",
+  "items_count": "Số mục: %1$d",
+  "items_of": "%1$d/%2$d",
+  "move_up": "Di chuyển lên",
+  "move_down": "Di chuyển xuống",
+  "upd_done": "Đã cập nhật lên phiên bản %1$s",
+  "upd_installing": "Đang cài đặt phiên bản %1$s…",
+  "upd_space": "Điện thoại không đủ dung lượng: hãy giải phóng bớt rồi thử lại",
+  "upd_not_installed": "Cài đặt không thành công: chạm để thử lại",
+  "upd_channel": "Phiên bản mới",
+  "options": "Tùy chọn",
+  "log_denied": "Chờ một phút, chạm “%s”, rồi chọn Cho phép.",
+  "step_add": "Thêm hành động khác",
+  "target_test": "Thử",
+  "native_long_used": "Điện thoại đã có chức năng riêng khi nhấn giữ Snap Key: cả hai sẽ cùng chạy. Trong cài đặt điện thoại, hãy đặt chức năng đó thành Không có.",
+  "target_link_help": "Địa chỉ web, hoặc liên kết mở một vị trí cụ thể trong ứng dụng.",
+  "err_invalid_intent": "Liên kết này không hợp lệ",
+  "island_help": "Ứng dụng và lối tắt của bạn ở đầu màn hình: chạm vào mục bạn cần.",
+  "buzz_title": "Rung khi nhấn",
+  "unlock_help": "Khi điện thoại khóa, sẽ yêu cầu mở khóa trước. Đèn pin, âm thanh và nhạc vẫn chạy.",
+  "theme_auto": "Tự động",
+  "theme_day": "Sáng",
+  "theme_night": "Tối",
+  "report_entry": "Có gì đó không hoạt động?",
+  "diag_copied": "Đã sao chép: dán để gửi cho người hỗ trợ bạn",
+  "menu_help": "Hướng dẫn và trang web của tác giả",
+  "menu_support": "Ủng hộ tác giả",
+  "finder_title": "Không thấy phím của bạn?",
+  "finder_intro": "Ghi lại những gì điện thoại viết khi bạn nhấn phím, rồi chạm vào đúng dòng: ứng dụng sẽ học cách nhận ra phím.",
+  "capture_start": "Bắt đầu ghi",
+  "capture_stop": "Dừng ghi",
+  "finder_replace_title": "Dùng phím này?",
+  "finder_replace_text": "Hiện tại: %1$s\nMới: %2$s\n\nNếu phím đã hoạt động, hãy giữ phím hiện tại.",
+  "toast_pattern_saved": "Đã lưu phím",
+  "setup_native_title": "Tắt chức năng gốc của Snap Key",
+  "wiz_overlay_text": "Cho phép phím mở thứ bạn đã chọn ngay cả khi màn hình tắt hoặc đang mở ứng dụng khác. Nhấn nút, rồi chọn SnapKey Mapper trong danh sách và bật công tắc.",
+  "wiz_done_text": "Bạn có thể tắt Gỡ lỗi qua Wi-Fi. Giờ hãy chọn thứ phím sẽ mở.",
+  "notif_listening_text": "Nhấn phím để mở thứ bạn đã chọn",
+  "notif_count": "Số lần nhấn đã phát hiện: %1$d"
+ },
+ "steps_finder": [
+  "Chạm “Bắt đầu ghi”.",
+  "Nhấn phím 3 lần, mỗi lần cách nhau vài giây.",
+  "Chạm “Dừng ghi”.",
+  "Trong danh sách, chạm vào dòng xuất hiện lại ở mỗi lần nhấn."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Đèn pin"
+  },
+  "actions-ringer": {
+   "desc": "Mỗi lần nhấn chuyển sang chế độ tiếp theo: đổ chuông, rung, rồi im lặng."
+  },
+  "actions-ring": {
+   "title": "Đổ chuông"
+  },
+  "actions-silent": {
+   "desc": "Chuyển điện thoại sang im lặng, dù đang ở chế độ nào."
+  },
+  "actions-silent-for": {
+   "desc": "Im lặng ngay, rồi trở về chế độ trước đó khi hết giờ: một cuộc họp, một bộ phim."
+  },
+  "actions-play-pause": {
+   "title": "Phát hoặc tạm dừng"
+  },
+  "actions-dnd": {
+   "title": "Không làm phiền",
+   "desc": "Mỗi lần nhấn bật hoặc tắt Không làm phiền; cuộc gọi ưu tiên vẫn đến. Nếu bạn bật từ điện thoại thì chỉ tắt được ở đó."
+  },
+  "actions-volume": {
+   "title": "Âm lượng"
+  },
+  "actions-island": {
+   "title": "Đảo động",
+   "desc": "Mở ứng dụng và lối tắt của bạn ở đầu màn hình."
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Einstellungen",
+  "state_on": "Aktiv",
+  "island_title": "Insel",
+  "island_empty": "Apps und Verknüpfungen hinzufügen",
+  "press_failed": "Hat beim letzten Mal nicht funktioniert: %1$s",
+  "choose": "Aktion auswählen",
+  "way_app": "App",
+  "shortcuts": "Verknüpfungen",
+  "way_link": "Link",
+  "dnd_ask": "Für Lautlos und „Bitte nicht stören“ fragt Android nach einer Berechtigung, nur einmal. Tippe auf OK und schalte SnapKey Mapper ein.",
+  "island_style": "Stil",
+  "island_own": "App-Insel",
+  "island_own_help": "Kommt aus der Kamera, bis zu 8",
+  "island_system": "ColorOS-Kapsel",
+  "island_system_help": "Die des Telefons, bis zu 3",
+  "island_items": "Apps und Verknüpfungen",
+  "island_add": "Hinzufügen",
+  "island_first3": "Die Kapsel zeigt die ersten 3.",
+  "island_unset": "Noch kein Tastendruck öffnet sie: Wähle einen aus",
+  "island_allow": "Die Kapsel braucht eine Berechtigung des Telefons für SnapKey Mapper.",
+  "back": "Zurück",
+  "sec_key": "Taste",
+  "sec_look": "Darstellung",
+  "sec_data": "Updates und Sicherung",
+  "sec_help": "Hilfe",
+  "theme_title": "Design",
+  "upd_title": "Updates",
+  "upd_check": "Version %1$s: zum Prüfen tippen",
+  "upd_checking": "Wird geprüft…",
+  "upd_ok": "Version %1$s, die neueste",
+  "upd_loading": "Version %1$s wird geladen: %2$d %%",
+  "upd_ready": "Version %1$s ist bereit: zum Installieren tippen",
+  "upd_failed": "Prüfung fehlgeschlagen: zum Wiederholen tippen",
+  "upd_auto": "Automatische Updates",
+  "upd_auto_help": "Findet und lädt neue Versionen von selbst. Zum Installieren genügt einmal Tippen.",
+  "upd_allow": "Android fragt einmal nach der Berechtigung zum Installieren: Schalte SnapKey Mapper ein und komm dann hierher zurück.",
+  "backup_save": "Sicherung speichern",
+  "backup_save_help": "Tastendrücke, Insel und Einstellungen in einer Datei",
+  "backup_load": "Sicherung wiederherstellen",
+  "backup_confirm": "Tastendrücke, Insel und Einstellungen durch diese Sicherung ersetzen?",
+  "backup_use": "Wiederherstellen",
+  "backup_saved": "Sicherung gespeichert",
+  "backup_loaded": "Sicherung wiederhergestellt",
+  "backup_bad": "Diese Datei ist keine Sicherung von SnapKey Mapper.",
+  "backup_newer": "Diese Sicherung stammt aus einer neueren Version: Aktualisiere die App und versuche es erneut.",
+  "check_ok": "Alles in Ordnung",
+  "check_bad": "Etwas muss behoben werden",
+  "check_log": "Log-Zugriff",
+  "check_notif": "Benachrichtigungen",
+  "check_native": "Eigene Tastenaktion des Telefons",
+  "check_done": "Erledigt",
+  "check_missing": "Zu beheben: hier tippen",
+  "diag_help": "Technische Daten zum Kopieren für die Person, die dir hilft. Welche Apps und Links du gewählt hast, steht nicht darin.",
+  "about_title": "Über die App",
+  "about_text": "Geänderte Version von SnapKey Mapper, der von Damien-llado entwickelten App. MIT-Lizenz.",
+  "about_licenses": "Lizenzen",
+  "state_off": "Aus",
+  "state_deaf": "Erkennt die Taste nicht",
+  "presses": "Tastendrücke",
+  "press_empty": "Wähle, was passiert",
+  "items_count": "Elemente: %1$d",
+  "items_of": "%1$d von %2$d",
+  "move_up": "Nach oben verschieben",
+  "move_down": "Nach unten verschieben",
+  "upd_done": "Auf Version %1$s aktualisiert",
+  "upd_installing": "Version %1$s wird installiert…",
+  "upd_space": "Nicht genug Speicherplatz auf dem Telefon: Gib etwas frei und versuche es erneut",
+  "upd_not_installed": "Installation fehlgeschlagen: zum Wiederholen tippen",
+  "upd_channel": "Neue Versionen",
+  "options": "Optionen",
+  "log_denied": "Warte eine Minute, tippe auf „%s“ und wähle dann Zulassen.",
+  "step_add": "Weitere Aktion hinzufügen",
+  "target_test": "Testen",
+  "native_long_used": "Das Telefon macht beim langen Drücken der Snap Key schon etwas: Beides würde starten. Stelle diese Aktion in den Telefoneinstellungen auf Keine.",
+  "target_link_help": "Eine Webadresse oder ein Link, der eine bestimmte Stelle in einer App öffnet.",
+  "err_invalid_intent": "Dieser Link ist ungültig",
+  "island_help": "Deine Apps und Verknüpfungen oben auf dem Bildschirm: Tippe an, was du brauchst.",
+  "buzz_title": "Beim Drücken vibrieren",
+  "unlock_help": "Bei gesperrtem Telefon wird zuerst nach dem Entsperren gefragt. Taschenlampe, Töne und Musik starten trotzdem.",
+  "theme_auto": "Automatisch",
+  "theme_day": "Hell",
+  "theme_night": "Dunkel",
+  "report_entry": "Etwas funktioniert nicht?",
+  "diag_copied": "Kopiert: einfügen und der Person schicken, die dir hilft",
+  "menu_help": "Anleitung und Website des Autors",
+  "menu_support": "Autor unterstützen",
+  "finder_title": "Deine Taste ist nicht dabei?",
+  "finder_intro": "Zeichne auf, was das Telefon schreibt, wenn du die Taste drückst, und tippe dann auf die richtige Zeile: Die App lernt, deine Taste zu erkennen.",
+  "capture_start": "Aufzeichnung starten",
+  "capture_stop": "Aufzeichnung stoppen",
+  "finder_replace_title": "Diese Taste verwenden?",
+  "finder_replace_text": "Aktuell: %1$s\nNeu: %2$s\n\nWenn die Taste schon funktioniert, behalte die aktuelle.",
+  "toast_pattern_saved": "Taste gespeichert",
+  "setup_native_title": "Eigene Snap-Key-Aktion des Telefons ausschalten",
+  "wiz_overlay_text": "Damit die Taste auch bei ausgeschaltetem Bildschirm oder über einer anderen App öffnet, was du gewählt hast. Tippe auf die Schaltfläche, dann in der Liste auf SnapKey Mapper, und schalte den Schalter ein.",
+  "wiz_done_text": "Du kannst Debugging über WLAN ausschalten. Wähle jetzt, was die Taste öffnet.",
+  "notif_listening_text": "Drück die Taste, um zu öffnen, was du gewählt hast",
+  "notif_count": "Erkannte Tastendrücke: %1$d"
+ },
+ "steps_finder": [
+  "Tippe auf „Aufzeichnung starten“.",
+  "Drück die Taste 3-mal, im Abstand von ein paar Sekunden.",
+  "Tippe auf „Aufzeichnung stoppen“.",
+  "Tippe in der Liste auf die Zeile, die bei jedem Druck wiedergekommen ist."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Taschenlampe"
+  },
+  "actions-ringer": {
+   "desc": "Jeder Druck wechselt zum nächsten Modus: Klingeln, Vibrieren, dann Lautlos."
+  },
+  "actions-ring": {
+   "title": "Klingeln"
+  },
+  "actions-silent": {
+   "desc": "Stellt das Handy auf Lautlos, egal in welchem Modus es war."
+  },
+  "actions-silent-for": {
+   "desc": "Sofort lautlos, nach Ablauf der Zeit zurück zum vorherigen Modus: ein Meeting, ein Film."
+  },
+  "actions-play-pause": {
+   "title": "Wiedergabe oder Pause"
+  },
+  "actions-dnd": {
+   "title": "Bitte nicht stören",
+   "desc": "Jeder Druck schaltet „Bitte nicht stören“ ein oder aus; wichtige Anrufe kommen trotzdem durch. Hast du es am Telefon eingeschaltet, lässt es sich nur dort ausschalten."
+  },
+  "actions-volume": {
+   "title": "Lautstärke"
+  },
+  "actions-island": {
+   "title": "Insel",
+   "desc": "Öffnet deine Apps und Verknüpfungen oben auf dem Bildschirm."
+  }
+ }
+}

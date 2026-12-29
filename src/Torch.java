@@ -39,6 +39,10 @@ final class Torch {
         return on.contains(id);
     }
 
+    static synchronized boolean lit() {
+        return !on.isEmpty();
+    }
+
     static void toggle(Context context) {
         watch(context);
         CameraManager cameras = context.getSystemService(CameraManager.class);

@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Paramètres",
+  "state_on": "À l'écoute",
+  "island_title": "Île",
+  "island_empty": "Ajoutez des applis et des raccourcis",
+  "press_failed": "Ça n'a pas marché la dernière fois : %1$s",
+  "choose": "Choisir une action",
+  "way_app": "Appli",
+  "shortcuts": "Raccourcis",
+  "way_link": "Lien",
+  "dnd_ask": "Pour le mode silence et Ne pas déranger, Android demande une autorisation, une seule fois. Touchez OK et activez SnapKey Mapper.",
+  "island_style": "Style",
+  "island_own": "Île de l'appli",
+  "island_own_help": "Sort de la caméra, jusqu'à 8",
+  "island_system": "Capsule de ColorOS",
+  "island_system_help": "Celle du téléphone, jusqu'à 3",
+  "island_items": "Applis et raccourcis",
+  "island_add": "Ajouter",
+  "island_first3": "La capsule affiche les 3 premiers.",
+  "island_unset": "Aucun appui ne l’ouvre : choisissez-en un",
+  "island_allow": "La capsule a besoin d'une autorisation du téléphone pour SnapKey Mapper.",
+  "back": "Retour",
+  "sec_key": "Touche",
+  "sec_look": "Apparence",
+  "sec_data": "Mises à jour et sauvegarde",
+  "sec_help": "Aide",
+  "theme_title": "Thème",
+  "upd_title": "Mises à jour",
+  "upd_check": "Version %1$s : touchez pour vérifier",
+  "upd_checking": "Vérification…",
+  "upd_ok": "Version %1$s, la plus récente",
+  "upd_loading": "Téléchargement de la version %1$s : %2$d %%",
+  "upd_ready": "Version %1$s prête : touchez pour l'installer",
+  "upd_failed": "Vérification impossible : touchez pour réessayer",
+  "upd_auto": "Mises à jour automatiques",
+  "upd_auto_help": "L'appli trouve et télécharge seule les nouvelles versions. Touchez une fois pour les installer.",
+  "upd_allow": "Android demande une seule fois l'autorisation d'installer : activez SnapKey Mapper, puis revenez ici.",
+  "backup_save": "Enregistrer une sauvegarde",
+  "backup_save_help": "Appuis, île et paramètres dans un seul fichier",
+  "backup_load": "Restaurer une sauvegarde",
+  "backup_confirm": "Remplacer les appuis, l'île et les paramètres par cette sauvegarde ?",
+  "backup_use": "Restaurer",
+  "backup_saved": "Sauvegarde enregistrée",
+  "backup_loaded": "Sauvegarde restaurée",
+  "backup_bad": "Ce fichier n'est pas une sauvegarde de SnapKey Mapper.",
+  "backup_newer": "Cette sauvegarde vient d'une version plus récente : mettez l'appli à jour et réessayez.",
+  "check_ok": "Tout est en ordre",
+  "check_bad": "Il y a quelque chose à régler",
+  "check_log": "Lecture du journal",
+  "check_notif": "Notifications",
+  "check_native": "Action du téléphone sur la touche",
+  "check_done": "Fait",
+  "check_missing": "À régler : touchez ici",
+  "diag_help": "Données techniques à coller dans un message à la personne qui vous aide. Les applis et les liens choisis n'y figurent pas.",
+  "about_title": "À propos",
+  "about_text": "Version modifiée de SnapKey Mapper, l'appli créée par Damien-llado. Licence MIT.",
+  "about_licenses": "Licences",
+  "state_off": "Arrêté",
+  "state_deaf": "Ne détecte pas la touche",
+  "presses": "Appuis",
+  "press_empty": "Choisissez ce qu'il fait",
+  "items_count": "Éléments : %1$d",
+  "items_of": "%1$d sur %2$d",
+  "move_up": "Monter",
+  "move_down": "Descendre",
+  "upd_done": "Appli mise à jour : version %1$s",
+  "upd_installing": "Installation de la version %1$s…",
+  "upd_space": "Pas assez d'espace sur le téléphone : libérez-en un peu et réessayez",
+  "upd_not_installed": "Échec de l'installation : touchez pour réessayer",
+  "upd_channel": "Nouvelles versions",
+  "options": "Options",
+  "log_denied": "Attendez une minute, touchez « %s », puis choisissez Autoriser.",
+  "step_add": "Ajouter une autre action",
+  "target_test": "Essayer",
+  "native_long_used": "Le téléphone fait déjà quelque chose sur l'appui long de la Snap Key : les deux se lanceraient. Dans ses paramètres, mettez cette action sur Aucune.",
+  "target_link_help": "Une adresse web, ou un lien qui ouvre un endroit précis d'une appli.",
+  "err_invalid_intent": "Ce lien n'est pas valide",
+  "island_help": "Vos applis et raccourcis en haut de l'écran : touchez celui qu'il vous faut.",
+  "buzz_title": "Vibrer à l'appui",
+  "unlock_help": "Téléphone verrouillé, demande d'abord le déverrouillage. La torche, les sons et la musique se lancent quand même.",
+  "theme_auto": "Automatique",
+  "theme_day": "Clair",
+  "theme_night": "Sombre",
+  "report_entry": "Quelque chose ne marche pas ?",
+  "diag_copied": "Copié : collez-le dans un message à la personne qui vous aide",
+  "menu_help": "Guide et site de l'auteur",
+  "menu_support": "Soutenir l'auteur",
+  "finder_title": "Votre touche n'apparaît pas ?",
+  "finder_intro": "Enregistrez ce que le téléphone écrit quand vous appuyez sur la touche, puis touchez la bonne ligne : l'appli apprend à reconnaître votre touche.",
+  "capture_start": "Démarrer l'enregistrement",
+  "capture_stop": "Arrêter l'enregistrement",
+  "finder_replace_title": "Utiliser cette touche ?",
+  "finder_replace_text": "Actuelle : %1$s\nNouvelle : %2$s\n\nSi la touche marche déjà, gardez l'actuelle.",
+  "toast_pattern_saved": "Touche enregistrée",
+  "setup_native_title": "Désactiver l'action du téléphone sur la Snap Key",
+  "wiz_overlay_text": "Permet à la touche d'ouvrir ce que vous avez choisi même écran éteint ou par-dessus une autre appli. Touchez le bouton, puis SnapKey Mapper dans la liste, et activez l'interrupteur.",
+  "wiz_done_text": "Vous pouvez désactiver le débogage sans fil. Choisissez maintenant ce que la touche ouvre.",
+  "notif_listening_text": "Appuyez sur la touche pour ouvrir ce que vous avez choisi",
+  "notif_count": "Appuis détectés : %1$d"
+ },
+ "steps_finder": [
+  "Touchez « Démarrer l'enregistrement ».",
+  "Appuyez 3 fois sur la touche, à quelques secondes d'intervalle.",
+  "Touchez « Arrêter l'enregistrement ».",
+  "Dans la liste, touchez la ligne qui est revenue à chaque appui."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Torche"
+  },
+  "actions-ringer": {
+   "desc": "Chaque appui passe au mode suivant : sonnerie, vibreur, puis silence."
+  },
+  "actions-ring": {
+   "title": "Sonnerie"
+  },
+  "actions-silent": {
+   "desc": "Met le téléphone en silence, quel que soit le mode en cours."
+  },
+  "actions-silent-for": {
+   "desc": "Silence tout de suite, puis retour au mode d'avant une fois le temps écoulé : une réunion, un film."
+  },
+  "actions-play-pause": {
+   "title": "Lecture ou pause"
+  },
+  "actions-dnd": {
+   "title": "Ne pas déranger",
+   "desc": "Chaque appui active ou désactive Ne pas déranger ; les appels prioritaires passent quand même. Si vous l'avez activé depuis le téléphone, il ne se désactive que là."
+  },
+  "actions-volume": {
+   "title": "Volume"
+  },
+  "actions-island": {
+   "title": "Île",
+   "desc": "Ouvre vos applis et raccourcis en haut de l'écran."
+  }
+ }
+}

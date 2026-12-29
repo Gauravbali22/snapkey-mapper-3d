@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Pengaturan",
+  "state_on": "Mendengarkan",
+  "island_title": "Pulau",
+  "island_empty": "Tambahkan aplikasi dan pintasan",
+  "press_failed": "Terakhir kali tidak berhasil: %1$s",
+  "choose": "Pilih tindakan",
+  "way_app": "Aplikasi",
+  "shortcuts": "Pintasan",
+  "way_link": "Tautan",
+  "dnd_ask": "Untuk mode senyap dan Jangan Ganggu, Android meminta izin, cukup sekali. Ketuk Oke, lalu aktifkan SnapKey Mapper.",
+  "island_style": "Gaya",
+  "island_own": "Pulau aplikasi",
+  "island_own_help": "Keluar dari kamera, hingga 8",
+  "island_system": "Kapsul ColorOS",
+  "island_system_help": "Bawaan ponsel, hingga 3",
+  "island_items": "Aplikasi dan pintasan",
+  "island_add": "Tambahkan",
+  "island_first3": "Kapsul menampilkan 3 yang pertama.",
+  "island_unset": "Belum ada penekanan yang membukanya: pilih satu",
+  "island_allow": "Kapsul memerlukan izin dari ponsel untuk SnapKey Mapper.",
+  "back": "Kembali",
+  "sec_key": "Tombol",
+  "sec_look": "Tampilan",
+  "sec_data": "Pembaruan dan cadangan",
+  "sec_help": "Bantuan",
+  "theme_title": "Tema",
+  "upd_title": "Pembaruan",
+  "upd_check": "Versi %1$s: ketuk untuk memeriksa",
+  "upd_checking": "Memeriksa…",
+  "upd_ok": "Versi %1$s, sudah terbaru",
+  "upd_loading": "Mendownload versi %1$s: %2$d%%",
+  "upd_ready": "Versi %1$s siap: ketuk untuk memasangnya",
+  "upd_failed": "Tidak dapat memeriksa: ketuk untuk mencoba lagi",
+  "upd_auto": "Pembaruan otomatis",
+  "upd_auto_help": "Mencari dan mendownload versi baru secara otomatis. Cukup satu ketukan untuk memasangnya.",
+  "upd_allow": "Android meminta izin untuk memasang, cukup sekali: aktifkan SnapKey Mapper, lalu kembali ke sini.",
+  "backup_save": "Simpan cadangan",
+  "backup_save_help": "Penekanan, pulau, dan pengaturan dalam satu file",
+  "backup_load": "Pulihkan cadangan",
+  "backup_confirm": "Ganti penekanan, pulau, dan pengaturan dengan cadangan ini?",
+  "backup_use": "Pulihkan",
+  "backup_saved": "Cadangan disimpan",
+  "backup_loaded": "Cadangan dipulihkan",
+  "backup_bad": "File ini bukan cadangan SnapKey Mapper.",
+  "backup_newer": "Cadangan ini berasal dari versi yang lebih baru: perbarui aplikasi lalu coba lagi.",
+  "check_ok": "Semua beres",
+  "check_bad": "Ada yang perlu diperbaiki",
+  "check_log": "Pembacaan log",
+  "check_notif": "Notifikasi",
+  "check_native": "Tindakan bawaan ponsel pada tombol",
+  "check_done": "Selesai",
+  "check_missing": "Perlu diperbaiki: ketuk di sini",
+  "diag_help": "Data teknis untuk dikirim ke orang yang membantu Anda. Aplikasi dan tautan yang Anda pilih tidak disebutkan.",
+  "about_title": "Tentang",
+  "about_text": "Versi modifikasi dari SnapKey Mapper, aplikasi yang dibuat oleh Damien-llado. Lisensi MIT.",
+  "about_licenses": "Lisensi",
+  "state_off": "Nonaktif",
+  "state_deaf": "Tombol tidak terdeteksi",
+  "presses": "Penekanan",
+  "press_empty": "Pilih fungsinya",
+  "items_count": "Item: %1$d",
+  "items_of": "%1$d dari %2$d",
+  "move_up": "Pindahkan ke atas",
+  "move_down": "Pindahkan ke bawah",
+  "upd_done": "Diperbarui ke versi %1$s",
+  "upd_installing": "Memasang versi %1$s…",
+  "upd_space": "Ruang di ponsel tidak cukup: kosongkan sebagian, lalu coba lagi",
+  "upd_not_installed": "Pemasangan gagal: ketuk untuk mencoba lagi",
+  "upd_channel": "Versi baru",
+  "options": "Opsi",
+  "log_denied": "Tunggu satu menit, ketuk “%s”, lalu pilih Izinkan.",
+  "step_add": "Tambahkan tindakan lain",
+  "target_test": "Coba",
+  "native_long_used": "Ponsel sudah punya tindakan sendiri untuk tekan lama Snap Key: keduanya akan berjalan. Di pengaturan ponsel, atur tindakan itu ke Tidak ada.",
+  "target_link_help": "Alamat web, atau tautan yang membuka bagian tertentu di aplikasi.",
+  "err_invalid_intent": "Tautan ini tidak valid",
+  "island_help": "Aplikasi dan pintasan Anda di bagian atas layar: ketuk yang Anda perlukan.",
+  "buzz_title": "Getar saat ditekan",
+  "unlock_help": "Saat ponsel terkunci, Anda diminta membuka kunci dulu. Senter, suara, dan musik tetap berjalan.",
+  "theme_auto": "Otomatis",
+  "theme_day": "Terang",
+  "theme_night": "Gelap",
+  "report_entry": "Ada yang tidak berfungsi?",
+  "diag_copied": "Disalin: kirimkan ke orang yang membantu Anda",
+  "menu_help": "Panduan dan situs web pembuatnya",
+  "menu_support": "Dukung pembuatnya",
+  "finder_title": "Tombol Anda tidak ada di daftar?",
+  "finder_intro": "Rekam apa yang ditulis ponsel saat Anda menekan tombol, lalu ketuk baris yang tepat: aplikasi akan belajar mengenalinya.",
+  "capture_start": "Mulai perekaman",
+  "capture_stop": "Hentikan perekaman",
+  "finder_replace_title": "Gunakan tombol ini?",
+  "finder_replace_text": "Sekarang: %1$s\nBaru: %2$s\n\nJika tombol sudah berfungsi, pertahankan yang sekarang.",
+  "toast_pattern_saved": "Tombol disimpan",
+  "setup_native_title": "Matikan tindakan bawaan Snap Key",
+  "wiz_overlay_text": "Agar tombol bisa membuka pilihan Anda bahkan saat layar mati atau ada aplikasi lain di depan. Ketuk tombolnya, lalu SnapKey Mapper di daftar, dan aktifkan sakelarnya.",
+  "wiz_done_text": "Anda bisa menonaktifkan Proses debug nirkabel. Sekarang pilih apa yang dibuka tombol ini.",
+  "notif_listening_text": "Tekan tombol untuk membuka pilihan Anda",
+  "notif_count": "Penekanan terdeteksi: %1$d"
+ },
+ "steps_finder": [
+  "Ketuk “Mulai perekaman”.",
+  "Tekan tombol 3 kali, dengan jeda beberapa detik.",
+  "Ketuk “Hentikan perekaman”.",
+  "Di daftar, ketuk baris yang muncul setiap kali tombol ditekan."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Senter"
+  },
+  "actions-ringer": {
+   "desc": "Setiap tekanan pindah ke mode berikutnya: dering, getar, lalu senyap."
+  },
+  "actions-ring": {
+   "title": "Dering"
+  },
+  "actions-silent": {
+   "desc": "Mengubah ponsel ke senyap, apa pun mode sebelumnya."
+  },
+  "actions-silent-for": {
+   "desc": "Senyap sekarang, lalu kembali ke mode sebelumnya setelah waktunya habis: rapat, film."
+  },
+  "actions-play-pause": {
+   "title": "Putar atau jeda"
+  },
+  "actions-dnd": {
+   "title": "Jangan Ganggu",
+   "desc": "Setiap tekanan mengaktifkan atau menonaktifkan Jangan Ganggu; panggilan prioritas tetap masuk. Jika diaktifkan dari ponsel, hanya bisa dinonaktifkan di sana."
+  },
+  "actions-volume": {
+   "title": "Volume"
+  },
+  "actions-island": {
+   "title": "Pulau",
+   "desc": "Membuka aplikasi dan pintasan Anda di bagian atas layar."
+  }
+ }
+}

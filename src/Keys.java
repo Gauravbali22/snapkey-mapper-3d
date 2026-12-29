@@ -124,6 +124,10 @@ final class Keys {
     }
 
     /** Remembered for the diagnostic: whether this phone says at once that the key is down. */
+    static boolean downSeen(Context context) {
+        return p(context).getBoolean("down_seen", false);
+    }
+
     static void sawDown(Context context) {
         if (!p(context).getBoolean("down_seen", false)) p(context).edit().putBoolean("down_seen", true).apply();
     }
@@ -138,7 +142,7 @@ final class Keys {
         }
     }
 
-    private static String recent() {
+    static String recent() {
         synchronized (RECENT) {
             StringBuilder all = new StringBuilder();
             for (String line : RECENT) all.append("\n").append(line);
@@ -212,11 +216,9 @@ final class Keys {
                 if (!line.contains("ACTION_DOWN")) result = SIMPLE;
             }
         }
-        if (result == SIMPLE) {
-            p(context).edit().putString("loose", pattern).apply();
-        } else if (result == PRECISE) {
-            p(context).edit().remove("loose").apply();
-        }
+        if (result == REFUSED) return result;
+        android.content.SharedPreferences.Editor edit = p(context).edit().putString("pattern", pattern).remove("down_seen");
+        (result == SIMPLE ? edit.putString("loose", pattern) : edit.remove("loose")).apply();
         return result;
     }
 

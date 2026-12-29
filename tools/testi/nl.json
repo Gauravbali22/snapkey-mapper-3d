@@ -1,0 +1,139 @@
+{
+ "strings": {
+  "settings_title": "Instellingen",
+  "state_on": "Luistert",
+  "island_title": "Eiland",
+  "island_empty": "Apps en snelkoppelingen toevoegen",
+  "press_failed": "Vorige keer werkte het niet: %1$s",
+  "choose": "Kies een actie",
+  "way_app": "App",
+  "shortcuts": "Snelkoppelingen",
+  "way_link": "Link",
+  "dnd_ask": "Voor stil en Niet storen vraagt Android één keer toestemming. Tik op OK en zet SnapKey Mapper aan.",
+  "island_style": "Stijl",
+  "island_own": "App-eiland",
+  "island_own_help": "Komt uit de camera, maximaal 8",
+  "island_system": "ColorOS-capsule",
+  "island_system_help": "Die van de telefoon zelf, maximaal 3",
+  "island_items": "Apps en snelkoppelingen",
+  "island_add": "Toevoegen",
+  "island_first3": "De capsule toont de eerste 3.",
+  "island_unset": "Nog geen drukactie opent het: kies er een",
+  "island_allow": "Voor de capsule heeft SnapKey Mapper toestemming van de telefoon nodig.",
+  "back": "Terug",
+  "sec_key": "Toets",
+  "sec_look": "Uiterlijk",
+  "sec_data": "Updates en back-up",
+  "sec_help": "Help",
+  "theme_title": "Thema",
+  "upd_title": "Updates",
+  "upd_check": "Versie %1$s: tik om te controleren",
+  "upd_checking": "Controleren…",
+  "upd_ok": "Versie %1$s, de nieuwste",
+  "upd_loading": "Versie %1$s downloaden: %2$d%%",
+  "upd_ready": "Versie %1$s is klaar: tik om te installeren",
+  "upd_failed": "Controleren mislukt: tik om het opnieuw te proberen",
+  "upd_auto": "Automatisch updaten",
+  "upd_auto_help": "Zoekt en downloadt zelf nieuwe versies. Met één tik installeer je ze.",
+  "upd_allow": "Android vraagt één keer toestemming om te installeren: zet SnapKey Mapper aan en kom dan hier terug.",
+  "backup_save": "Back-up maken",
+  "backup_save_help": "Drukacties, eiland en instellingen in één bestand",
+  "backup_load": "Back-up terugzetten",
+  "backup_confirm": "Drukacties, eiland en instellingen vervangen door deze back-up?",
+  "backup_use": "Terugzetten",
+  "backup_saved": "Back-up opgeslagen",
+  "backup_loaded": "Back-up teruggezet",
+  "backup_bad": "Dit bestand is geen back-up van SnapKey Mapper.",
+  "backup_newer": "Deze back-up komt uit een nieuwere versie: werk de app bij en probeer het opnieuw.",
+  "check_ok": "Alles in orde",
+  "check_bad": "Er is nog iets op te lossen",
+  "check_log": "Logboek lezen",
+  "check_notif": "Meldingen",
+  "check_native": "Eigen toetsactie van de telefoon",
+  "check_done": "Klaar",
+  "check_missing": "Nog oplossen: tik hier",
+  "diag_help": "Technische gegevens voor degene die jou helpt. Welke apps en links je hebt gekozen, staat er niet in.",
+  "about_title": "Over deze app",
+  "about_text": "Aangepaste versie van SnapKey Mapper, de app gemaakt door Damien-llado. MIT-licentie.",
+  "about_licenses": "Licenties",
+  "state_off": "Uit",
+  "state_deaf": "Herkent de toets niet",
+  "presses": "Drukacties",
+  "press_empty": "Kies wat er gebeurt",
+  "items_count": "Items: %1$d",
+  "items_of": "%1$d van %2$d",
+  "move_up": "Omhoog verplaatsen",
+  "move_down": "Omlaag verplaatsen",
+  "upd_done": "Bijgewerkt naar versie %1$s",
+  "upd_installing": "Versie %1$s installeren…",
+  "upd_space": "Te weinig ruimte op de telefoon: maak wat vrij en probeer het opnieuw",
+  "upd_not_installed": "Installeren mislukt: tik om het opnieuw te proberen",
+  "upd_channel": "Nieuwe versies",
+  "options": "Opties",
+  "log_denied": "Wacht een minuut, tik op “%s” en kies dan Toestaan.",
+  "step_add": "Nog een actie toevoegen",
+  "target_test": "Proberen",
+  "native_long_used": "De telefoon doet al iets als je lang op de Snap Key drukt: dan worden beide acties uitgevoerd. Zet die actie in de telefooninstellingen op Geen.",
+  "target_link_help": "Een webadres, of een link die een bepaalde plek in een app opent.",
+  "err_invalid_intent": "Deze link is ongeldig",
+  "island_help": "Je apps en snelkoppelingen boven aan het scherm: tik op wat je nodig hebt.",
+  "buzz_title": "Trillen bij het drukken",
+  "unlock_help": "Is de telefoon vergrendeld, dan moet je eerst ontgrendelen. Zaklamp, geluid en muziek werken gewoon.",
+  "theme_auto": "Automatisch",
+  "theme_day": "Licht",
+  "theme_night": "Donker",
+  "report_entry": "Werkt er iets niet?",
+  "diag_copied": "Gekopieerd: stuur het naar degene die jou helpt",
+  "menu_help": "Uitleg en website van de maker",
+  "menu_support": "Steun de maker",
+  "finder_title": "Staat je toets er niet bij?",
+  "finder_intro": "Neem op wat de telefoon schrijft als je op de toets drukt en tik dan op de juiste regel: de app leert je toets herkennen.",
+  "capture_start": "Opname starten",
+  "capture_stop": "Opname stoppen",
+  "finder_replace_title": "Deze toets gebruiken?",
+  "finder_replace_text": "Nu: %1$s\nNieuw: %2$s\n\nAls de toets al werkt, houd dan de huidige.",
+  "toast_pattern_saved": "Toets opgeslagen",
+  "setup_native_title": "Zet de eigen Snap Key-actie van de telefoon uit",
+  "wiz_overlay_text": "Zo opent de toets wat je hebt gekozen, ook met het scherm uit of als een andere app open is. Tik op de knop, dan op SnapKey Mapper in de lijst, en zet de schakelaar aan.",
+  "wiz_done_text": "Je kunt Draadloze foutopsporing uitzetten. Kies nu wat de toets opent.",
+  "notif_listening_text": "Druk op de toets om te openen wat je hebt gekozen",
+  "notif_count": "%1$d keer gedrukt"
+ },
+ "steps_finder": [
+  "Tik op “Opname starten”.",
+  "Druk 3 keer op de toets, met een paar seconden ertussen.",
+  "Tik op “Opname stoppen”.",
+  "Tik in de lijst op de regel die bij elke druk terugkwam."
+ ],
+ "recipes": {
+  "actions-torch": {
+   "title": "Zaklamp"
+  },
+  "actions-ringer": {
+   "desc": "Elke druk gaat naar de volgende modus: bellen, trillen, dan stil."
+  },
+  "actions-ring": {
+   "title": "Geluid aan"
+  },
+  "actions-silent": {
+   "desc": "Zet de telefoon op stil, in welke modus hij ook stond."
+  },
+  "actions-silent-for": {
+   "desc": "Nu stil en na afloop van de tijd terug naar de modus van daarvoor: een vergadering, een film."
+  },
+  "actions-play-pause": {
+   "title": "Afspelen of pauzeren"
+  },
+  "actions-dnd": {
+   "title": "Niet storen",
+   "desc": "Elke druk zet Niet storen aan of uit; prioriteitsoproepen komen gewoon door. Heb je het op de telefoon aangezet, dan kan het alleen daar weer uit."
+  },
+  "actions-volume": {
+   "title": "Volume"
+  },
+  "actions-island": {
+   "title": "Eiland",
+   "desc": "Opent je apps en snelkoppelingen boven aan het scherm."
+  }
+ }
+}

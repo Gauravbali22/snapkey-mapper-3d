@@ -1,0 +1,10 @@
+{
+ "code": 25,
+ "name": "2.0.0",
+ "size": 2146499,
+ "sha256": "7d81d2fb4e8c39930ad3167a81661f6cbee95b3c978ce037749470acea1efdf1",
+ "notes": {
+  "it": "Isola nuova dalla fotocamera al posto delle bolle, aggiornamenti dall'app, menu rifatti, copia delle impostazioni, ascolto più leggero.",
+  "en": "New island from the camera instead of the bubbles, updates from the app, rebuilt menus, settings backup, lighter listening."
+ }
+}

@@ -1,6 +1,5 @@
 package io.github.damienllado.snapkeymapper;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -12,8 +11,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
@@ -23,7 +20,6 @@ import android.widget.ScrollView;
  */
 final class Scene extends LinearLayout implements Glass.Behind {
     private final float dp;
-    private final boolean home;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF whole = new RectF();
     private ScrollView scroller;
@@ -38,45 +34,28 @@ final class Scene extends LinearLayout implements Glass.Behind {
         setWillNotDraw(false);
         setClipToPadding(false);
         dp = getResources().getDisplayMetrics().density;
-        home = activity instanceof MainActivity;
-        if (home || activity instanceof SetupActivity) {
+        if (activity instanceof MainActivity || activity instanceof SetupActivity) {
             wall = new Wall(activity);
             // Takes its own room but leaves none: what follows is laid out as if it were not there.
             LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, 1);
             params.bottomMargin = -1;
             addView(wall, params);
         }
-        getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override public boolean onPreDraw() {
-                getViewTreeObserver().removeOnPreDrawListener(this);
-                enter();
-                return true;
-            }
-        });
     }
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         if (arranged) return;
         arranged = true;
-        View bar = null;
         for (int i = 0; i < getChildCount(); i++) {
             View child = getChildAt(i);
             if (child instanceof ScrollView) scroller = (ScrollView) child;
-            else if (child != wall) bar = child;
         }
         if (scroller == null) return;
         ViewGroup content = (ViewGroup) scroller.getChildAt(0);
         content.setClipChildren(false);
         content.setClipToPadding(false);
         scroller.setVerticalScrollBarEnabled(false);
-        if (home && bar != null) {
-            // The title scrolls away with the page instead of cutting it.
-            removeView(bar);
-            LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-            params.setMargins(-content.getPaddingLeft(), -content.getPaddingTop(), -content.getPaddingRight(), Ui.dp(getContext(), 4));
-            content.addView(bar, 0, params);
-        }
         scroller.setOnScrollChangeListener((view, x, y, oldX, oldY) -> place());
         mist = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0, 0});
         getOverlay().add(mist);
@@ -141,15 +120,6 @@ final class Scene extends LinearLayout implements Glass.Behind {
         Bitmap blur = Glass.blurred();
         matrix.setScale(getWidth() / (float) blur.getWidth(), getWidth() * Glass.WALL / blur.getHeight());
         return true;
-    }
-
-    /** The page comes up as one thing, once. */
-    private void enter() {
-        View page = scroller == null ? null : scroller.getChildAt(0);
-        if (page == null || !ValueAnimator.areAnimatorsEnabled()) return;
-        page.setAlpha(0);
-        page.setTranslationY(14 * dp);
-        page.animate().alpha(1).translationY(0).setDuration(260).setInterpolator(new DecelerateInterpolator(1.6f)).withLayer().start();
     }
 
     @Override protected void onDraw(Canvas canvas) {
