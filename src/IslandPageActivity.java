@@ -1,5 +1,6 @@
 package io.github.damienllado.snapkeymapper;
 
+import android.graphics.drawable.GradientDrawable;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -53,20 +54,25 @@ public class IslandPageActivity extends PageActivity {
 
     /** The island as it will be, at the top of a small screen. */
     private View preview(int count) {
-        Context dark = IslandCard.scaled(this);
+        Context dark = IslandCard.dark(this);
         Ui.init(dark);
-        LinearLayout card = new LinearLayout(dark);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.shape(dark, IslandCard.glass(false), 32, Ui.night ? 0x33FFFFFF : 0x1F0E1A24));
-        card.setPadding(Ui.dp(dark, 16), Ui.dp(dark, 14), Ui.dp(dark, 16), Ui.dp(dark, 18));
+        LinearLayout top = new LinearLayout(dark);
+        top.setOrientation(LinearLayout.VERTICAL);
         View camera = new View(dark);
         camera.setBackground(Ui.shape(dark, 0xFF0A0D10, 8, 0));
         LinearLayout.LayoutParams dot = new LinearLayout.LayoutParams(Ui.dp(dark, 16), Ui.dp(dark, 16));
         dot.gravity = Gravity.CENTER_HORIZONTAL;
-        dot.bottomMargin = Ui.dp(dark, 12);
-        card.addView(camera, dot);
+        dot.bottomMargin = Ui.dp(dark, 10);
+        top.addView(camera, dot);
+        LinearLayout card = new LinearLayout(dark);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable glass = Ui.shape(dark, 0, IslandCard.ROUND, IslandCard.RIM);
+        glass.setColors(IslandCard.glass(false), IslandCard.AT);
+        card.setBackground(glass);
+        card.setPadding(Ui.dp(dark, 16), Ui.dp(dark, 18), Ui.dp(dark, 16), Ui.dp(dark, 18));
+        top.addView(card, new LinearLayout.LayoutParams(-1, -2));
         if (count == 0) {
-            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, Ui.ink);
+            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, IslandCard.NAME);
             text.setGravity(Gravity.CENTER);
             text.setPadding(0, Ui.dp(dark, 8), 0, Ui.dp(dark, 12));
             card.addView(text, new LinearLayout.LayoutParams(-1, -2));
@@ -74,12 +80,12 @@ public class IslandPageActivity extends PageActivity {
             card.addView(new IslandCard(dark, false, null), new LinearLayout.LayoutParams(-1, -2));
         }
         Ui.init(this);
-        card.setTag("preview");
-        card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        top.setTag("preview");
+        top.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(-1, -2);
         full.topMargin = Ui.dp(this, 8);
-        card.setLayoutParams(full);
-        return card;
+        top.setLayoutParams(full);
+        return top;
     }
 
     private Kit.Row item(Kit.Group group, int index, int count) {

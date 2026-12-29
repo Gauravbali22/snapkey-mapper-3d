@@ -1,10 +1,10 @@
 {
- "code": 27,
- "name": "2.0.2",
+ "code": 28,
+ "name": "2.0.3",
  "size": 2138307,
- "sha256": "9517b4ec2e6f42c7aa4ed64a844017836486dc24081cb7225c7a53496450e6ad",
+ "sha256": "1b0b6e4e4b1a30ee553a61c25445c76c63e9133eae79f3257f94e9add0480db3",
  "notes": {
-  "it": "L'isola non è più tutta nera: ora è in vetro smerigliato, chiara di giorno e blu notte la sera, con le scorciatoie colorate.",
-  "en": "The island is no longer all black: frosted glass, light by day and deep blue by night, with coloured shortcuts."
+  "it": "L'isola si apre sotto la fotocamera, come le schede del telefono: vetro scuro trasparente, con lo sfondo sfocato solo dietro la scheda.",
+  "en": "The island opens below the camera like the phone's own cards: clear dark glass that blurs only what is behind it."
  }
 }

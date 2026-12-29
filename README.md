@@ -4,7 +4,7 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Oppure fa uscire dalla fotocamera un'isola con le tue app e scorciatoie. Interfaccia in vetro smerigliato, tema giorno e notte automatico, aggiornamenti dall'app.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.2, 2,1 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.3, 2,1 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, isola, tema notte, impostazioni"></p>
 
@@ -46,7 +46,7 @@ Puoi spegnere la ricerca in Impostazioni, **Aggiornamento automatico**, e scaric
 
 ## L'isola
 
-Sceglila per una pressione, per esempio la lunga: dalla fotocamera esce un'isola di vetro smerigliato con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
+Sceglila per una pressione, per esempio la lunga: sotto la fotocamera si apre un'isola di vetro smerigliato con al massimo 8 app o scorciatoie. Le scegli, le togli e le riordini nella pagina **Isola**. Funziona anche a telefono bloccato: torcia, suoni e musica partono subito, le app chiedono prima di sbloccare.
 
 ## Cosa cambia rispetto all'originale
 

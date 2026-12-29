@@ -149,7 +149,7 @@ for f in glob.glob(A+'assets/recipes/**/*.json',recursive=True):
     json.dump(j,open(f,'w'),ensure_ascii=False,separators=(',',':'))
 for f in glob.glob(D+'*.smali'):
     s=open(f).read(); open(f,'w').write(re.sub(r'\n    \.line \d+','',s))
-s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: '+os.environ.get('CODE','27')).replace('versionName: 1.0.18','versionName: '+os.environ.get('NAME','2.0.2')); open(A+'apktool.yml','w').write(s)
+s=open(A+'apktool.yml').read(); s=s.replace('versionCode: 19','versionCode: '+os.environ.get('CODE','28')).replace('versionName: 1.0.18','versionName: '+os.environ.get('NAME','2.0.3')); open(A+'apktool.yml','w').write(s)
 import sys; sys.path.insert(0,S)
 from shake import shake
 _,_,gone,_=shake(A+'smali',('io/github/damienllado/','io/github/muntashirakon/','org/conscrypt/','android/sun/'))

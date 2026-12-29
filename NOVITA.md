@@ -1,5 +1,9 @@
 # Novità
 
+## 2.0.3
+
+- **Isola come le schede del telefono:** si apre sotto la fotocamera e la barra di stato, staccata dai bordi. È di vetro scuro trasparente, nero in alto e più chiaro in basso, e sfoca solo quello che ha dietro: il resto dello schermo resta com'è.
+
 ## 2.0.2
 
 - **Isola in vetro smerigliato:** non è più tutta nera. Nasce nera dalla fotocamera e diventa vetro mentre si allarga, chiara di giorno e blu notte la sera, con lo sfondo sfocato e ogni scorciatoia nel suo colore.

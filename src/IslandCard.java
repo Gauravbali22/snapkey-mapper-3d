@@ -18,10 +18,15 @@ import java.util.List;
 
 /** What the island holds, in one or two rows. The same on the page where it is put together. */
 final class IslandCard extends LinearLayout {
-    /** What the island is made of: frosted glass, clear when the phone blurs what is behind it. */
-    static int glass(boolean clear) {
-        return Ui.night ? clear ? 0xD0263547 : 0xF7263547 : clear ? 0xE4F6FAFC : 0xFAF6FAFC;
+    static final int NAME = 0xFFFFFFFF, QUIET = 0xFFE4E8EC, ON = 0xFFA5F3D5, WRONG = 0xFFFFD0D0, RIM = 0x33FFFFFF;
+
+    /** Dark glass like the cards of the phone, by day too: black above, clearer below. Fuller where nothing blurs what is behind. */
+    static int[] glass(boolean clear) {
+        return clear ? new int[]{0xF5000000, 0xCC060807, 0xB6161917} : new int[]{0xFF000000, 0xFA0B0D0C, 0xF21D211F};
     }
+
+    static final float ROUND = 34;
+    static final float[] AT = {0, 0.35f, 1};
 
     /** Each kind of action has its own colour, all dark enough for a white drawing. */
     static int color(String link) {
@@ -57,7 +62,7 @@ final class IslandCard extends LinearLayout {
                 Item item = new Item(dark, k, size, tapped);
                 items.add(item);
                 // A few stay close together, more share the width; a shorter second row stays in the middle.
-                line.addView(item, new LayoutParams(columns < 4 ? Ui.dp(dark, 96) : 0, -2, columns < 4 ? 0 : 1));
+                line.addView(item, new LayoutParams(columns < 4 ? Ui.dp(dark, Math.min(96, (getResources().getConfiguration().screenWidthDp - 70f) / columns)) : 0, -2, columns < 4 ? 0 : 1));
             }
             int missing = i + columns - count;
             if (missing > 0 && columns >= 4) line.setWeightSum(columns);
@@ -72,9 +77,11 @@ final class IslandCard extends LinearLayout {
         return count <= 5 ? Math.max(1, count) : (count + 1) / 2;
     }
 
-    /** Larger letters are welcome, up to where the names still fit. */
-    static Context scaled(Context context) {
+    /** With the colours of the night: it is dark by day too. */
+    static Context dark(Context context) {
         Configuration look = new Configuration(context.getResources().getConfiguration());
+        look.uiMode = look.uiMode & ~Configuration.UI_MODE_NIGHT_MASK | Configuration.UI_MODE_NIGHT_YES;
+        // Larger letters are welcome, up to where the names still fit.
         look.fontScale = Math.min(1.3f, look.fontScale);
         return context.createConfigurationContext(look);
     }
@@ -94,7 +101,7 @@ final class IslandCard extends LinearLayout {
         int count = Math.min(3, Island.count(context));
         LinearLayout pill = new LinearLayout(context);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setBackground(Ui.shape(context, Ui.night ? 0x24FFFFFF : 0xE6FFFFFF, 18, Ui.line));
+        pill.setBackground(Ui.shape(context, 0xFF14181A, 18, Ui.night ? RIM : 0));
         pill.setPadding(Ui.dp(context, 8), 0, Ui.dp(context, 8), 0);
         for (int i = 0; i < count; i++) {
             List<Prefs.Step> chain = Island.at(context, i);
@@ -118,8 +125,8 @@ final class IslandCard extends LinearLayout {
     /** In its colour; what can be switched has it only while it is on. */
     private static void paint(ImageView icon, Prefs.Step step, Boolean on, float size) {
         boolean full = !Boolean.FALSE.equals(on);
-        icon.setColorFilter(full ? 0xFFFFFFFF : Ui.ink);
-        icon.setBackground(Ui.shape(icon.getContext(), full ? color(step.value) : Ui.night ? 0x33FFFFFF : 0x1F0E1A24, size * 0.3f, 0));
+        icon.setColorFilter(0xFFFFFFFF);
+        icon.setBackground(Ui.shape(icon.getContext(), full ? color(step.value) : 0x33FFFFFF, size * 0.3f, 0));
         int edge = Ui.dp(icon.getContext(), size * 0.27f);
         icon.setPadding(edge, edge, edge, edge);
     }
@@ -150,7 +157,7 @@ final class IslandCard extends LinearLayout {
             String name = step.label(context);
             TextView label = new TextView(context);
             label.setText(Ui.brand(name));
-            label.setTextColor(Ui.ink);
+            label.setTextColor(NAME);
             label.setTypeface(Ui.medium);
             label.setMaxLines(1);
             label.setEllipsize(TextUtils.TruncateAt.END);
