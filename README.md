@@ -4,7 +4,7 @@
 
 Il tasto laterale del telefono apre quello che vuoi: pressione singola, doppia, tripla o lunga. Oppure fa uscire dalla fotocamera un'isola con le tue app e scorciatoie. Interfaccia in vetro smerigliato, tema giorno e notte automatico, aggiornamenti dall'app.
 
-**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.1, 2,1 MB, Android 11 o successivo)
+**[Scarica l'app](../../raw/main/SnapKey-Mapper-3D.apk)** (versione 2.0.2, 2,1 MB, Android 11 o successivo)
 
 <p align="center"><img src="immagini/schermate.jpg" width="900" alt="Schermate: principale, isola, tema notte, impostazioni"></p>
 

@@ -1,10 +1,10 @@
 {
- "code": 26,
- "name": "2.0.1",
- "size": 2134211,
- "sha256": "4d968017271bccaf0054b65e24e744a9e7fb5fa1fa32a9f4aae6877bb2b39f78",
+ "code": 27,
+ "name": "2.0.2",
+ "size": 2138307,
+ "sha256": "9517b4ec2e6f42c7aa4ed64a844017836486dc24081cb7225c7a53496450e6ad",
  "notes": {
-  "it": "L'isola si apre subito con le icone, senza doverla toccare. Tolta la capsula del telefono, che restava chiusa.",
-  "en": "The island opens at once with its icons, no tap needed. The phone's capsule, which stayed closed, is gone."
+  "it": "L'isola non è più tutta nera: ora è in vetro smerigliato, chiara di giorno e blu notte la sera, con le scorciatoie colorate.",
+  "en": "The island is no longer all black: frosted glass, light by day and deep blue by night, with coloured shortcuts."
  }
 }

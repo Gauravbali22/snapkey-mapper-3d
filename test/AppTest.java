@@ -444,9 +444,14 @@ public class AppTest {
     SharedPreferences p = app.getSharedPreferences("settings", 0); set("island1", "https://example.com/a"); set("island3", "https://example.com/b"); set("island7", "https://example.com/nascosta"); p.edit().putInt("bubbles", 6).putBoolean("bubbles_left", true).apply();
     assertEquals(2, Island.count(app)); assertEquals("https://example.com/b", Island.at(app, 1).get(0).value); assertTrue(Island.at(app, 2).isEmpty()); assertTrue(Island.at(app, 6).isEmpty()); assertFalse(p.contains("bubbles"));
   }
+  @Test public void island_is_glass_and_its_words_can_be_read() throws Exception {
+    for (String theme : new String[]{"day", "night"}) { app.getSharedPreferences("settings", 0).edit().putString("theme", theme).commit(); IslandActivity a = out(4); assertEquals(theme, theme.equals("night"), Ui.night);
+      for (boolean blur : new boolean[]{true, false}) for (int behind : new int[]{0xFF000000, 0xFFFFFFFF, 0xFFFF0000, 0xFF0000FF, 0xFFFFFF00}) { int under = over(over(behind, 0x33000000), IslandCard.glass(blur)); for (int c : new int[]{Ui.ink, Ui.muted, Ui.accent, Ui.error}) assertTrue(theme + " " + blur + " " + Integer.toHexString(behind) + " " + Integer.toHexString(c) + " " + contrast(c, under), contrast(c, under) >= 4.5); }
+      for (String x : new String[]{"torch", "dnd", "next", "volume", "ring", "silent", "island"}) assertTrue(x, contrast(0xFFFFFFFF, IslandCard.color("snapkey:" + x)) >= 3); assertNotEquals(0xFF000000, IslandCard.glass(false)); a.finish(); }
+  }
   @Test public void island_opens_at_once_even_for_who_had_chosen_the_capsule() throws Exception {
     island(5); NotificationManager nm = app.getSystemService(NotificationManager.class); nm.createNotificationChannel(new NotificationChannel("capsule", "Isola", NotificationManager.IMPORTANCE_LOW)); nm.notify(6, new Notification.Builder(app, "capsule").setSmallIcon(R.drawable.ic_tile).build());
-    app.getSharedPreferences("settings", 0).edit().putBoolean("island_system", true).commit(); forget(); Island.open(app); Intent i = Shadows.shadowOf(app).getNextStartedActivity(); assertNotNull("subito, senza capsula", i); assertEquals(IslandActivity.class.getName(), i.getComponent().getClassName());
+    app.getSharedPreferences("settings", 0).edit().putBoolean("island_system", true).commit(); org.robolectric.util.ReflectionHelpers.setStaticField(IslandActivity.class, "open", new java.lang.ref.WeakReference<IslandActivity>(null)); forget(); Island.open(app); Intent i = Shadows.shadowOf(app).getNextStartedActivity(); assertNotNull("subito, senza capsula", i); assertEquals(IslandActivity.class.getName(), i.getComponent().getClassName());
     new BootReceiver().onReceive(app, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED)); assertNull(Shadows.shadowOf(nm).getNotification(6)); assertNull(nm.getNotificationChannel("capsule")); assertFalse(app.getSharedPreferences("settings", 0).contains("island_system"));
     assertFalse("una copia vecchia non la riporta", Backup.parse("{\"snapkey_backup\":1,\"settings\":{\"island_system\":true,\"lang\":\"it\"}}").containsKey("island_system"));
   }

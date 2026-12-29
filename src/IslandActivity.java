@@ -2,6 +2,7 @@ package io.github.damienllado.snapkeymapper;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
@@ -10,11 +11,13 @@ import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.LinearGradient;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -39,6 +42,7 @@ import java.lang.ref.WeakReference;
 /** The island: grows out of the front camera, over whatever is on the screen, and goes back into it. */
 public class IslandActivity extends Activity {
     private static final long OPENING = 560, CLOSING = 220, READY = 120, ALONE = 6000;
+    private static final ArgbEvaluator MIX = new ArgbEvaluator();
     private static WeakReference<IslandActivity> open = new WeakReference<>(null);
 
     private Stage stage;
@@ -78,13 +82,19 @@ public class IslandActivity extends Activity {
         window.setStatusBarColor(0);
         window.setNavigationBarColor(0);
         window.setNavigationBarContrastEnforced(false);
-        window.setDimAmount(0.24f);
+        window.setDimAmount(0.2f);
         WindowManager.LayoutParams look = window.getAttributes();
         look.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        // Frosted glass: the phone blurs what is behind, unless it saves battery.
+        boolean blur = Build.VERSION.SDK_INT >= 31 && getWindowManager().isCrossWindowBlurEnabled();
+        if (blur) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+            look.setBlurBehindRadius(Ui.dp(this, 22));
+        }
         window.setAttributes(look);
-        Context dark = IslandCard.dark(this);
+        Context dark = IslandCard.scaled(this);
         Ui.init(dark);
-        stage = new Stage(dark, state == null && ValueAnimator.areAnimatorsEnabled());
+        stage = new Stage(dark, state == null && ValueAnimator.areAnimatorsEnabled(), blur);
         Ui.init(this);
         setContentView(stage, new ViewGroup.LayoutParams(-1, -1));
         window.getInsetsController().setSystemBarsAppearance(0, 24);
@@ -146,7 +156,11 @@ public class IslandActivity extends Activity {
         leaving = true;
         stage.removeCallbacks(alone);
         if (!ValueAnimator.areAnimatorsEnabled() || !stage.isAttachedToWindow() || stage.getWidth() == 0) finish();
-        else stage.close(this::finish);
+        else {
+            stage.close(this::finish);
+            // The key waits for this page to be gone: it must go even if its motion stops half way.
+            Fast.MAIN.postDelayed(this::finish, CLOSING + 400);
+        }
     }
 
     private void edit() {
@@ -198,6 +212,10 @@ public class IslandActivity extends Activity {
         /** The camera; the capsule around it; the open island; and what is drawn now. */
         private final RectF hole = new RectF(), whole = new RectF(), now = new RectF();
         private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int glass;
+        private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
+        /** How much of it is glass: none around the camera, all when it is open. */
+        private float clear;
         private float round;
         private final Rect safe = new Rect();
         /** On its side the phone has the camera to the left or to the right. */
@@ -205,22 +223,19 @@ public class IslandActivity extends Activity {
         private boolean enter;
         private ValueAnimator motion;
 
-        Stage(Context dark, boolean enter) {
+        Stage(Context dark, boolean enter, boolean blur) {
             super(dark);
+            glass = IslandCard.glass(blur);
             this.dark = dark;
             this.enter = enter;
             setWillNotDraw(false);
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(dp);
-            rim.setColor(0x1FFFFFFF);
             body = new FrameLayout(dark);
-            body.setBackgroundColor(Color.BLACK);
-            body.setElevation(16 * dp);
             body.setClipToOutline(true);
             body.setOutlineProvider(new ViewOutlineProvider() {
                 @Override public void getOutline(View view, Outline outline) {
                     outline.setRoundRect(Math.round(now.left), Math.round(now.top), Math.round(now.right), Math.round(now.bottom), round);
-                    outline.setAlpha(0.8f);
                 }
             });
             inside = new LinearLayout(dark);
@@ -243,7 +258,7 @@ public class IslandActivity extends Activity {
         }
 
         private void empty() {
-            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, IslandCard.NAME);
+            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, Ui.ink);
             text.setTypeface(Ui.medium);
             text.setGravity(Gravity.CENTER);
             text.setPadding(0, Ui.dp(dark, 12), 0, Ui.dp(dark, 16));
@@ -256,12 +271,12 @@ public class IslandActivity extends Activity {
         private void foot() {
             foot = new LinearLayout(dark);
             foot.setGravity(Gravity.CENTER_VERTICAL);
-            said = Ui.text(dark, "", 14, IslandCard.QUIET);
+            said = Ui.text(dark, "", 14, Ui.muted);
             said.setMaxLines(2);
             said.setEllipsize(TextUtils.TruncateAt.END);
             said.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
             foot.addView(said, new LinearLayout.LayoutParams(0, -2, 1));
-            change = Ui.text(dark, getString(R.string.island_edit), 14, IslandCard.NAME);
+            change = Ui.text(dark, getString(R.string.island_edit), 14, Ui.ink);
             change.setTypeface(Ui.display);
             change.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             change.setMinHeight(Ui.dp(dark, 48));
@@ -278,7 +293,7 @@ public class IslandActivity extends Activity {
         void told(Prefs.Step step) {
             Boolean lit = IslandCard.lit(IslandActivity.this, step);
             if (said == null || lit == null) return;
-            said.setTextColor(lit ? IslandCard.ON : IslandCard.QUIET);
+            said.setTextColor(lit ? Ui.accent : Ui.muted);
             said.setText(step.label(dark) + ": " + getString(lit ? R.string.tile_on : R.string.tile_off));
         }
 
@@ -290,7 +305,7 @@ public class IslandActivity extends Activity {
                 return;
             }
             said.setText(Ui.brand(why));
-            said.setTextColor(IslandCard.WRONG);
+            said.setTextColor(Ui.error);
             if (screen == null) {
                 said.setOnClickListener(null);
                 said.setClickable(false);
@@ -389,7 +404,13 @@ public class IslandActivity extends Activity {
             now.right = x + small / 2 + (whole.right - x - small / 2) * across;
             now.top = y - small / 2 + (whole.top - y + small / 2) * Math.min(1, down);
             now.bottom = y + small / 2 + (whole.bottom - y - small / 2) * down;
+            clear(down * 1.6f);
             outline();
+        }
+
+        private void clear(float part) {
+            clear = Math.max(0, Math.min(1, part));
+            face.setColor((Integer) MIX.evaluate(clear, Color.BLACK, glass));
         }
 
         private void outline() {
@@ -399,9 +420,12 @@ public class IslandActivity extends Activity {
         }
 
         @Override protected void dispatchDraw(Canvas canvas) {
+            canvas.drawRoundRect(now, round, round, face);
             super.dispatchDraw(canvas);
-            // On a dark screen the edge is what tells the island from what is behind.
+            // Light falls on the upper edge of the glass.
             float half = dp / 2;
+            rim.setShader(new LinearGradient(0, now.top, 0, now.bottom, Ui.night ? 0x66FFFFFF : 0xFFFFFFFF, Ui.night ? 0x1FFFFFFF : 0x66FFFFFF, Shader.TileMode.CLAMP));
+            rim.setAlpha((int) (255 * (0.2f + 0.8f * clear)));
             canvas.drawRoundRect(now.left + half, now.top + half, now.right - half, now.bottom - half, round - half, round - half, rim);
         }
 
@@ -452,6 +476,7 @@ public class IslandActivity extends Activity {
             motion.addUpdateListener(a -> {
                 float time = (Float) a.getAnimatedValue();
                 inside.setAlpha(Math.max(0, 1 - time / 80));
+                clear(1 - time / 150);
                 float up = away.getInterpolation(Math.min(1, time / 160)), in = away.getInterpolation(Math.max(0, Math.min(1, (time - 60) / 160)));
                 now.set(from.left + (to.left - from.left) * in, from.top + (to.top - from.top) * up,
                         from.right + (to.right - from.right) * in, from.bottom + (to.bottom - from.bottom) * up);
@@ -464,6 +489,7 @@ public class IslandActivity extends Activity {
             });
             motion.start();
             IslandActivity.this.getWindow().setDimAmount(0f);
+            if (Build.VERSION.SDK_INT >= 31) IslandActivity.this.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
         }
 
         @Override public boolean onTouchEvent(MotionEvent event) {

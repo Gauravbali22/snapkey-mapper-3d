@@ -18,7 +18,22 @@ import java.util.List;
 
 /** What the island holds, in one or two rows. The same on the page where it is put together. */
 final class IslandCard extends LinearLayout {
-    static final int ON = 0xFF6BE3B8, ON_INK = 0xFF04261B, OFF = 0xFF26292D, NAME = 0xFFEBEFF2, QUIET = 0xFF9AA3AB, WRONG = 0xFFFFB3B3;
+    /** What the island is made of: frosted glass, clear when the phone blurs what is behind it. */
+    static int glass(boolean clear) {
+        return Ui.night ? clear ? 0xD0263547 : 0xF7263547 : clear ? 0xE4F6FAFC : 0xFAF6FAFC;
+    }
+
+    /** Each kind of action has its own colour, all dark enough for a white drawing. */
+    static int color(String link) {
+        String name = link.startsWith("snapkey:") ? link.substring(8) : "";
+        if (name.startsWith("torch")) return 0xFFC96A00;
+        if (name.startsWith("dnd")) return 0xFF6652D9;
+        if (name.startsWith("play") || name.startsWith("next") || name.startsWith("previous")) return 0xFFD6336C;
+        if (name.startsWith("volume")) return 0xFF1971C2;
+        if (name.startsWith("ring")) return 0xFF0B8562;
+        if (name.startsWith("silent") || name.startsWith("vibrate")) return 0xFFB8443A;
+        return 0xFF54697D;
+    }
 
     interface Tapped {
         void tapped(Item item);
@@ -57,13 +72,11 @@ final class IslandCard extends LinearLayout {
         return count <= 5 ? Math.max(1, count) : (count + 1) / 2;
     }
 
-    /** Black like the camera it comes from, by day too: its things are drawn with the colours of the night. */
-    static Context dark(Context context) {
-        Configuration dark = new Configuration(context.getResources().getConfiguration());
-        dark.uiMode = dark.uiMode & ~Configuration.UI_MODE_NIGHT_MASK | Configuration.UI_MODE_NIGHT_YES;
-        // Larger letters are welcome, up to where the names still fit.
-        dark.fontScale = Math.min(1.3f, dark.fontScale);
-        return context.createConfigurationContext(dark);
+    /** Larger letters are welcome, up to where the names still fit. */
+    static Context scaled(Context context) {
+        Configuration look = new Configuration(context.getResources().getConfiguration());
+        look.fontScale = Math.min(1.3f, look.fontScale);
+        return context.createConfigurationContext(look);
     }
 
     /** Whether an action is a thing that can be on, and is; null for those that only happen. */
@@ -76,12 +89,12 @@ final class IslandCard extends LinearLayout {
         return null;
     }
 
-    /** A black pill with the first few: how the island looks in a list. */
+    /** A small pill with the first few: how the island looks in a list. */
     static View mini(Context context) {
         int count = Math.min(3, Island.count(context));
         LinearLayout pill = new LinearLayout(context);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setBackground(Ui.shape(context, 0xFF000000, 18, Ui.night ? 0x24FFFFFF : 0));
+        pill.setBackground(Ui.shape(context, Ui.night ? 0x24FFFFFF : 0xE6FFFFFF, 18, Ui.line));
         pill.setPadding(Ui.dp(context, 8), 0, Ui.dp(context, 8), 0);
         for (int i = 0; i < count; i++) {
             List<Prefs.Step> chain = Island.at(context, i);
@@ -97,14 +110,16 @@ final class IslandCard extends LinearLayout {
     private static ImageView picture(Context context, Prefs.Step step, float size) {
         ImageView icon = Ui.stepIcon(context, step, (int) size);
         int own = step.app ? 0 : Ui.actionIcon(step.value);
-        if (own != 0) paint(icon, false, size);
+        if (own != 0) paint(icon, step, lit(context, step), size);
         icon.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         return icon;
     }
 
-    private static void paint(ImageView icon, boolean on, float size) {
-        icon.setColorFilter(on ? ON_INK : 0xFFFFFFFF);
-        icon.setBackground(Ui.shape(icon.getContext(), on ? ON : OFF, size * 0.3f, 0));
+    /** In its colour; what can be switched has it only while it is on. */
+    private static void paint(ImageView icon, Prefs.Step step, Boolean on, float size) {
+        boolean full = !Boolean.FALSE.equals(on);
+        icon.setColorFilter(full ? 0xFFFFFFFF : Ui.ink);
+        icon.setBackground(Ui.shape(icon.getContext(), full ? color(step.value) : Ui.night ? 0x33FFFFFF : 0x1F0E1A24, size * 0.3f, 0));
         int edge = Ui.dp(icon.getContext(), size * 0.27f);
         icon.setPadding(edge, edge, edge, edge);
     }
@@ -135,7 +150,7 @@ final class IslandCard extends LinearLayout {
             String name = step.label(context);
             TextView label = new TextView(context);
             label.setText(Ui.brand(name));
-            label.setTextColor(NAME);
+            label.setTextColor(Ui.ink);
             label.setTypeface(Ui.medium);
             label.setMaxLines(1);
             label.setEllipsize(TextUtils.TruncateAt.END);
@@ -153,7 +168,7 @@ final class IslandCard extends LinearLayout {
                 ImageView lock = Kit.icon(context, R.drawable.i_lock, 0xFFFFFFFF);
                 int p = Ui.dp(context, 3);
                 lock.setPadding(p, p, p, p);
-                lock.setBackground(Ui.shape(context, 0xFF000000, 9, 0));
+                lock.setBackground(Ui.shape(context, 0xFF0E1A24, 9, 0));
                 box.addView(lock, new FrameLayout.LayoutParams(Ui.dp(context, 18), Ui.dp(context, 18), Gravity.BOTTOM | Gravity.END));
             }
             setClickable(true);
@@ -164,7 +179,7 @@ final class IslandCard extends LinearLayout {
 
         void show() {
             Boolean on = lit(getContext(), step);
-            if (own) paint(icon, Boolean.TRUE.equals(on), size);
+            if (own) paint(icon, step, on, size);
             if (on != null) setStateDescription(getContext().getString(on ? R.string.tile_on : R.string.tile_off));
         }
 

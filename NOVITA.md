@@ -1,5 +1,9 @@
 # Novità
 
+## 2.0.2
+
+- **Isola in vetro smerigliato:** non è più tutta nera. Nasce nera dalla fotocamera e diventa vetro mentre si allarga, chiara di giorno e blu notte la sera, con lo sfondo sfocato e ogni scorciatoia nel suo colore.
+
 ## 2.0.1
 
 - **L'isola si apre subito**, già con le icone, appena premi il tasto. Tolta la capsula del telefono, che restava chiusa finché non la toccavi: OxygenOS e ColorOS non permettono alle app di aprirla da sole. Chi l'aveva scelta passa da solo all'isola dell'app, che mostra fino a 8 elementi invece di 3.

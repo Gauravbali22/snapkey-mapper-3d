@@ -53,20 +53,20 @@ public class IslandPageActivity extends PageActivity {
 
     /** The island as it will be, at the top of a small screen. */
     private View preview(int count) {
-        Context dark = IslandCard.dark(this);
+        Context dark = IslandCard.scaled(this);
         Ui.init(dark);
         LinearLayout card = new LinearLayout(dark);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.shape(dark, 0xFF000000, 32, Ui.night && (getResources().getConfiguration().uiMode & 48) == 32 ? 0x1FFFFFFF : 0));
+        card.setBackground(Ui.shape(dark, IslandCard.glass(false), 32, Ui.night ? 0x33FFFFFF : 0x1F0E1A24));
         card.setPadding(Ui.dp(dark, 16), Ui.dp(dark, 14), Ui.dp(dark, 16), Ui.dp(dark, 18));
         View camera = new View(dark);
-        camera.setBackground(Ui.shape(dark, 0xFF16191C, 8, 0xFF24282C));
+        camera.setBackground(Ui.shape(dark, 0xFF0A0D10, 8, 0));
         LinearLayout.LayoutParams dot = new LinearLayout.LayoutParams(Ui.dp(dark, 16), Ui.dp(dark, 16));
         dot.gravity = Gravity.CENTER_HORIZONTAL;
         dot.bottomMargin = Ui.dp(dark, 12);
         card.addView(camera, dot);
         if (count == 0) {
-            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, IslandCard.NAME);
+            TextView text = Ui.text(dark, getString(R.string.island_empty), 16, Ui.ink);
             text.setGravity(Gravity.CENTER);
             text.setPadding(0, Ui.dp(dark, 8), 0, Ui.dp(dark, 12));
             card.addView(text, new LinearLayout.LayoutParams(-1, -2));
